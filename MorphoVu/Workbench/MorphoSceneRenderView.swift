@@ -14,11 +14,7 @@ struct MorphoSceneRenderView: View {
     @State private var pitch: Float = 0.28
     @State private var distance: Float = 4.1
     @State private var dragStartOrbit: OrbitState?
-    @State private var pivotEntity = Entity()
-    @State private var modelEntity: ModelEntity?
-    @State private var didSetupScene = false
-    @State private var renderedRevision = -1
-    @State private var renderedCurvatureRevision = -1
+    @State private var sceneController = MorphoSceneController()
 
     private var palette: MorphoTheme.Palette {
         MorphoTheme.palette(for: colorScheme)
@@ -102,12 +98,12 @@ struct MorphoSceneRenderView: View {
     }
 
     private func setupScene(content: some RealityViewContentProtocol) {
-        guard !didSetupScene else { return }
+        guard !sceneController.isAttached else { return }
         content.add(makeAmbientLight())
         content.add(makeDirectionalLight())
         content.add(makeFillLight())
-        content.add(pivotEntity)
-        didSetupScene = true
+        content.add(sceneController.pivotEntity)
+        sceneController.isAttached = true
         syncMesh()
         syncCamera()
     }
@@ -115,8 +111,8 @@ struct MorphoSceneRenderView: View {
     @MainActor
     private func syncMesh() {
         let curvatureRevision = state.curvaturePreferences.revision
-        guard renderedRevision != state.buildRevision ||
-                renderedCurvatureRevision != curvatureRevision else { return }
+        guard sceneController.renderedRevision != state.buildRevision ||
+                sceneController.renderedCurvatureRevision != curvatureRevision else { return }
         guard let mesh = state.meshData, !mesh.isEmpty else { return }
 
         let preferences = state.curvaturePreferences
@@ -141,25 +137,21 @@ struct MorphoSceneRenderView: View {
                 curvaturePalette: curvatureMapping == nil ? nil : preferences.palette
               ) else { return }
 
-        if let modelEntity {
-            modelEntity.model?.mesh = meshResource
-            modelEntity.model?.materials = [material]
-        } else {
-            let entity = ModelEntity(mesh: meshResource, materials: [material])
-            pivotEntity.addChild(entity)
-            self.modelEntity = entity
-        }
+        sceneController.modelEntity.model = ModelComponent(
+            mesh: meshResource,
+            materials: [material]
+        )
 
-        renderedRevision = state.buildRevision
-        renderedCurvatureRevision = curvatureRevision
+        sceneController.renderedRevision = state.buildRevision
+        sceneController.renderedCurvatureRevision = curvatureRevision
     }
 
     @MainActor
     private func syncCamera() {
         let rotX = simd_quatf(angle: pitch, axis: SIMD3(1, 0, 0))
         let rotY = simd_quatf(angle: yaw, axis: SIMD3(0, 1, 0))
-        pivotEntity.orientation = rotY * rotX
-        pivotEntity.position = SIMD3(0, 0, -distance)
+        sceneController.pivotEntity.orientation = rotY * rotX
+        sceneController.pivotEntity.position = SIMD3(0, 0, -distance)
     }
 
     private func adjustDistance(by delta: Float) {
@@ -182,6 +174,19 @@ struct MorphoSceneRenderView: View {
             rangeMode: preferences.rangeMode,
             fixedMaximum: preferences.fixedMaximum
         )
+    }
+}
+
+@MainActor
+private final class MorphoSceneController {
+    let pivotEntity = Entity()
+    let modelEntity = ModelEntity()
+    var isAttached = false
+    var renderedRevision = -1
+    var renderedCurvatureRevision = -1
+
+    init() {
+        pivotEntity.addChild(modelEntity)
     }
 }
 

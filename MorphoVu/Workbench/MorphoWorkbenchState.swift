@@ -142,6 +142,7 @@ final class MorphoWorkbenchState {
     private(set) var isBuilding = false
     private(set) var buildRevision = 0
     private(set) var lastError: String?
+    private var buildRequest = 0
 
     init() {
         rebuildShape()
@@ -170,6 +171,8 @@ final class MorphoWorkbenchState {
     }
 
     func rebuildShape() {
+        buildRequest &+= 1
+        let request = buildRequest
         isBuilding = true
         lastError = nil
 
@@ -185,7 +188,7 @@ final class MorphoWorkbenchState {
                 return (solid, mesh, curvature)
             }.value
 
-            guard let self else { return }
+            guard let self, self.buildRequest == request else { return }
             solid = result.0
             meshData = result.1
             curvatureField = result.2
