@@ -60,10 +60,12 @@ final class ParserErrorCollector: BaseErrorListener {
 }
 
 struct LineExpressionModel {
-    let root: LaTeXMathParser.ProgContext
-    let tokenTextByIndex: [Int: String]
+    let expression: MathExpression
 
-    static func parse(_ equation: String) throws -> LineExpressionModel {
+    static func parse(
+        _ equation: String,
+        functionRegistry: MathFunctionRegistry = .bundled
+    ) throws -> LineExpressionModel {
         let rhs = try normalizedRHS(from: equation)
         let input = ANTLRInputStream(rhs)
         let lexer = LaTeXMathLexer(input)
@@ -91,7 +93,12 @@ struct LineExpressionModel {
             throw LineModelError.parseError(allErrors.joined(separator: " | "))
         }
 
-        return LineExpressionModel(root: root, tokenTextByIndex: tokenTextByIndex)
+        let expression = try LaTeXMathExpressionBuilder(
+            root: root,
+            tokenTextByIndex: tokenTextByIndex,
+            functionRegistry: functionRegistry
+        ).build()
+        return LineExpressionModel(expression: expression)
     }
 
     func sampleLine3D(
@@ -116,7 +123,13 @@ struct LineExpressionModel {
         }
         #endif
         // Numeric: CPU fallback; handles nonlinear expressions without GPU acceleration.
-        return try sampleLine3DNumeric(a: a, b: b, xMin: xMin, xMax: xMax, sampleCount: sampleCount)
+        return try sampleLine3DNumeric(
+            a: a,
+            b: b,
+            xMin: xMin,
+            xMax: xMax,
+            sampleCount: sampleCount
+        )
     }
 
     private func sampleLine3DNumeric(
@@ -130,7 +143,7 @@ struct LineExpressionModel {
             throw LineModelError.invalidEquation("sampleCount must be >= 3")
         }
 
-        let evaluator = LaTeXMathNumericEvaluator(root: root, tokenTextByIndex: tokenTextByIndex)
+        let evaluator = MathExpressionNumericEvaluator(expression: expression)
 
         var points: [PlotPointN] = []
         points.reserveCapacity(sampleCount)
@@ -165,7 +178,8 @@ struct LineExpressionModel {
 
         if let equal = trimmed.firstIndex(of: "=") {
             let lhs = trimmed[..<equal].trimmingCharacters(in: .whitespaces)
-            let rhs = trimmed[trimmed.index(after: equal)...].trimmingCharacters(in: .whitespaces)
+            let rhs = trimmed[trimmed.index(after: equal)...]
+                .trimmingCharacters(in: .whitespaces)
             guard !rhs.isEmpty else {
                 throw LineModelError.invalidEquation("Right-hand side is empty")
             }
@@ -179,263 +193,62 @@ struct LineExpressionModel {
     }
 }
 
-struct LaTeXMathNumericEvaluator {
-    private let root: LaTeXMathParser.ProgContext
-    private let tokenTextByIndex: [Int: String]
-
-    init(root: LaTeXMathParser.ProgContext, tokenTextByIndex: [Int: String]) {
-        self.root = root
-        self.tokenTextByIndex = tokenTextByIndex
-    }
+struct MathExpressionNumericEvaluator {
+    let expression: MathExpression
 
     func evaluate(variables: [String: Double]) throws -> Double {
-        guard let expr = root.expr() else {
-            throw LineModelError.parseError("Missing expression root")
-        }
-        return try evalExpr(expr, variables)
+        try evaluate(expression, variables: variables)
     }
 
-    private func evalExpr(_ ctx: LaTeXMathParser.ExprContext, _ vars: [String: Double]) throws -> Double {
-        guard let add = ctx.addExpr() else {
-            throw LineModelError.parseError("Missing additive expression")
-        }
-        return try evalAddExpr(add, vars)
-    }
-
-    private func evalAddExpr(_ ctx: LaTeXMathParser.AddExprContext, _ vars: [String: Double]) throws -> Double {
-        var result: Double?
-        var pendingOp: String?
-
-        for child in ctx.children ?? [] {
-            if let node = child as? LaTeXMathParser.MulExprContext {
-                let value = try evalMulExpr(node, vars)
-                if let current = result {
-                    switch pendingOp {
-                    case "+": result = current + value
-                    case "-": result = current - value
-                    default: throw LineModelError.parseError("Unexpected additive operator")
-                    }
-                } else {
-                    result = value
-                }
-                pendingOp = nil
-            } else if let op = child as? TerminalNode {
-                switch op.getSymbol()?.getType() {
-                case LaTeXMathParser.Tokens.T__0.rawValue:
-                    pendingOp = "+"
-                case LaTeXMathParser.Tokens.T__1.rawValue:
-                    pendingOp = "-"
-                default:
-                    break
-                }
-            }
-        }
-
-        guard let result else {
-            throw LineModelError.parseError("Empty additive expression")
-        }
-        return result
-    }
-
-    private func evalMulExpr(_ ctx: LaTeXMathParser.MulExprContext, _ vars: [String: Double]) throws -> Double {
-        var result: Double?
-        var pendingOp: String?
-
-        for child in ctx.children ?? [] {
-            if let node = child as? LaTeXMathParser.UnaryExprContext {
-                let value = try evalUnaryExpr(node, vars)
-                if let current = result {
-                    if let op = pendingOp {
-                        switch op {
-                        case "*", "\\cdot", "\\times":
-                            result = current * value
-                        case "/":
-                            result = current / value
-                        default:
-                            throw LineModelError.unsupported("mul operator \(op)")
-                        }
-                    } else if hasLeadingUnarySign(node) {
-                        // Grammar can fold + / - into mulExpr as unary terms.
-                        // Treat these terms as additive boundaries.
-                        result = current + value
-                    } else {
-                        result = current * value
-                    }
-                } else {
-                    result = value
-                }
-                pendingOp = nil
-            } else if let op = child as? TerminalNode {
-                guard op.getSymbol()?.getType() == LaTeXMathParser.Tokens.MULOP.rawValue else {
-                    continue
-                }
-                guard let symbol = tokenText(of: op) else {
-                    throw LineModelError.parseError("Missing multiplicative operator text")
-                }
-                if symbol == "*" || symbol == "/" || symbol == "\\cdot" || symbol == "\\times" {
-                    pendingOp = symbol
-                }
-            }
-        }
-
-        guard let result else {
-            throw LineModelError.parseError("Empty multiplicative expression")
-        }
-        return result
-    }
-
-    private func evalUnaryExpr(_ ctx: LaTeXMathParser.UnaryExprContext, _ vars: [String: Double]) throws -> Double {
-        if let powCtx = ctx.powExpr() {
-            return try evalPowExpr(powCtx, vars)
-        }
-        guard let nested = ctx.unaryExpr() else {
-            throw LineModelError.parseError("Invalid unary expression")
-        }
-
-        let sign: String
-        if let op = ctx.children?.compactMap({ $0 as? TerminalNode }).first {
-            switch op.getSymbol()?.getType() {
-            case LaTeXMathParser.Tokens.T__1.rawValue:
-                sign = "-"
-            default:
-                sign = "+"
-            }
-        } else {
-            sign = "+"
-        }
-        let value = try evalUnaryExpr(nested, vars)
-        return sign == "-" ? -value : value
-    }
-
-    private func evalPowExpr(_ ctx: LaTeXMathParser.PowExprContext, _ vars: [String: Double]) throws -> Double {
-        guard let baseCtx = ctx.postfix() else {
-            throw LineModelError.parseError("Missing power base")
-        }
-        let base = try evalPostfix(baseCtx, vars)
-
-        if let expCtx = ctx.powExpr() {
-            let exponent = try evalPowExpr(expCtx, vars)
-            return Foundation.pow(base, exponent)
-        }
-        return base
-    }
-
-    private func evalPostfix(_ ctx: LaTeXMathParser.PostfixContext, _ vars: [String: Double]) throws -> Double {
-        guard let prim = ctx.primary() else {
-            throw LineModelError.parseError("Missing primary expression")
-        }
-        var value = try evalPrimary(prim, vars)
-
-        if let scripts = ctx.scripts() {
-            var pending: String?
-            for child in scripts.children ?? [] {
-                if let op = child as? TerminalNode {
-                    switch op.getSymbol()?.getType() {
-                    case LaTeXMathParser.Tokens.T__2.rawValue:
-                        pending = "^"
-                    case LaTeXMathParser.Tokens.T__3.rawValue:
-                        pending = "_"
-                    default:
-                        break
-                    }
-                } else if let grp = child as? LaTeXMathParser.GroupContext {
-                    let groupValue = try evalGroup(grp, vars)
-                    if pending == "^" {
-                        value = Foundation.pow(value, groupValue)
-                    }
-                    pending = nil
-                }
-            }
-        }
-
-        return value
-    }
-
-    private func evalGroup(_ ctx: LaTeXMathParser.GroupContext, _ vars: [String: Double]) throws -> Double {
-        guard let expr = ctx.expr() else {
-            throw LineModelError.parseError("Empty group")
-        }
-        return try evalExpr(expr, vars)
-    }
-
-    private func evalPrimary(_ ctx: LaTeXMathParser.PrimaryContext, _ vars: [String: Double]) throws -> Double {
-        if let numberNode = ctx.NUMBER(), let number = tokenText(of: numberNode) {
-            guard let value = Double(number) else {
-                throw LineModelError.parseError("Invalid number: \(number)")
+    private func evaluate(
+        _ expression: MathExpression,
+        variables: [String: Double]
+    ) throws -> Double {
+        switch expression {
+        case .number(let literal):
+            guard let value = Double(literal) else {
+                throw LineModelError.parseError("Invalid number: \(literal)")
             }
             return value
-        }
-
-        if let idNode = ctx.ID(), let id = tokenText(of: idNode) {
-            if let value = vars[id] {
-                return value
+        case .variable(let name):
+            guard let value = variables[name] else {
+                throw LineModelError.unsupported("unbound identifier \(name)")
             }
-            throw LineModelError.unsupported("unbound identifier \(id)")
-        }
-
-        if let greekNode = ctx.greek()?.CMD_GREEK(), let greek = tokenText(of: greekNode), greek == "\\pi" {
+            return value
+        case .constant(.pi):
             return .pi
-        }
-
-        if let funcToken = ctx.CMD_FUNC(), let funcName = tokenText(of: funcToken), let arg = ctx.arg() {
-            let value = try evalArg(arg, vars)
-            switch funcName {
-            case "\\sin": return Foundation.sin(value)
-            case "\\cos": return Foundation.cos(value)
-            case "\\tan": return Foundation.tan(value)
-            case "\\exp": return Foundation.exp(value)
-            case "\\log": return Foundation.log(value)
-            default: throw LineModelError.unsupported("function \(funcName)")
+        case .unary(.negate, let value):
+            return try -evaluate(value, variables: variables)
+        case .binary(let operation, let lhs, let rhs):
+            let left = try evaluate(lhs, variables: variables)
+            let right = try evaluate(rhs, variables: variables)
+            switch operation {
+            case .add: return left + right
+            case .subtract: return left - right
+            case .multiply: return left * right
+            case .divide: return left / right
+            case .power: return Foundation.pow(left, right)
             }
-        }
-
-        if let frac = ctx.frac() {
-            let exprs = frac.expr()
-            guard exprs.count == 2 else {
-                throw LineModelError.parseError("Invalid fraction")
+        case .call(let function, let arguments):
+            guard arguments.count == function.arity, let argument = arguments.first else {
+                throw LineModelError.unsupported(
+                    "function \(function.canonicalName) arity mismatch"
+                )
             }
-            let numerator = try evalExpr(exprs[0], vars)
-            let denominator = try evalExpr(exprs[1], vars)
-            return numerator / denominator
+            let value = try evaluate(argument, variables: variables)
+            return apply(function.id, to: value)
         }
-
-        if let expr = ctx.expr() {
-            return try evalExpr(expr, vars)
-        }
-
-        if ctx.nabla() != nil || ctx.partial() != nil {
-            throw LineModelError.unsupported("nabla/partial in numeric line evaluator")
-        }
-
-        throw LineModelError.unsupported("primary expression form")
     }
 
-    private func evalArg(_ ctx: LaTeXMathParser.ArgContext, _ vars: [String: Double]) throws -> Double {
-        guard let expr = ctx.expr() else {
-            throw LineModelError.parseError("Missing function argument")
+    private func apply(_ function: MathFunctionID, to value: Double) -> Double {
+        switch function {
+        case .absolute: value.magnitude
+        case .cosine: Foundation.cos(value)
+        case .exponential: Foundation.exp(value)
+        case .logarithm: Foundation.log(value)
+        case .sine: Foundation.sin(value)
+        case .squareRoot: Foundation.sqrt(value)
+        case .tangent: Foundation.tan(value)
         }
-        return try evalExpr(expr, vars)
-    }
-
-    private func tokenText(of node: TerminalNode) -> String? {
-        guard let symbol = node.getSymbol() else {
-            return nil
-        }
-        let index = symbol.getTokenIndex()
-        if index >= 0, let text = tokenTextByIndex[index] {
-            return text
-        }
-        return symbol.getText()
-    }
-
-    private func hasLeadingUnarySign(_ ctx: LaTeXMathParser.UnaryExprContext) -> Bool {
-        guard ctx.powExpr() == nil, ctx.unaryExpr() != nil else {
-            return false
-        }
-        guard let op = ctx.children?.compactMap({ $0 as? TerminalNode }).first else {
-            return false
-        }
-        let type = op.getSymbol()?.getType()
-        return type == LaTeXMathParser.Tokens.T__0.rawValue || type == LaTeXMathParser.Tokens.T__1.rawValue
     }
 }

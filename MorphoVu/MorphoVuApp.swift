@@ -15,6 +15,10 @@ enum MorphoSceneWindowID {
 struct MorphoVuApp: App {
     @State private var workbenchState = MorphoWorkbenchState()
 
+    init() {
+        MathFunctionRegistry.prepareForLaunch()
+    }
+
     var body: some Scene {
         WindowGroup("MorphoVu") {
             ContentView()

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "functions": [
+    {
+      "canonicalName": "sin",
+      "latexNames": ["\\sin", "\\xyz"],
+      "arity": 1
+    },
+    {
+      "canonicalName": "cos",
+      "latexNames": ["\\cos"],
+      "arity": 1
+    },
+    {
+      "canonicalName": "tan",
+      "latexNames": ["\\tan"],
+      "arity": 1
+    },
+    {
+      "canonicalName": "exp",
+      "latexNames": ["\\exp"],
+      "arity": 1
+    },
+    {
+      "canonicalName": "log",
+      "latexNames": ["\\log", "\\ln"],
+      "arity": 1
+    },
+    {
+      "canonicalName": "sqrt",
+      "latexNames": ["\\sqrt"],
+      "arity": 1
+    },
+    {
+      "canonicalName": "abs",
+      "latexNames": ["\\abs"],
+      "arity": 1
+    }
+  ]
+}

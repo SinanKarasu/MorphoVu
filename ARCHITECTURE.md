@@ -126,23 +126,32 @@ Extension files: `GMap+Sew`, `GMap+Unsew`, `GMap+Shapes` (standard shapes),
 
 ---
 
-### SymEngineSwift / CSym  (ready, macOS; visionOS untested)
+### SymEngineSwift / CSym  (ready, macOS and visionOS)
 
 `CPPSymEngine` wraps the
 [SymEngine](https://github.com/symengine/symengine) C++ symbolic math library
-via a Swift system library target (`pkgConfig: "symengine"`).  The Swift layer
-in `MorphoVu` lives in:
+and compiles the vendored C++ sources through SwiftPM. The Swift layer in
+`MorphoVu` lives in:
 
-- `LineExpressionModel` — holds the parsed expression root and token text
-- `LineExpressionModel+SymEngine` — builds a SymEngine expression tree from
-  the ANTLR4 AST, calls `.differentiated(by:)`, `.expanded()`, `.freeSymbolNames()`
+- `LineExpressionModel` — owns the backend-neutral parsed `MathExpression`
+- `LineExpressionModel+SymEngine` — lowers `MathExpression` to SymEngine and
+  calls `.differentiated(by:)`, `.expanded()`, `.freeSymbolNames()`
 - `PlotSceneFactory` — bridges SymEngine evaluation to RealityKit scene nodes
 
 The `CSymExperimentView` tab exercises this layer directly in the app.
 
-*Limitation:* SymEngine links against a system-installed dylib. Its availability
-on visionOS is untested; it may need to be compiled as a static XCFramework
-(same strategy as ManifoldCore) for the Vision Pro target.
+Function calls are resolved through a launch-loaded semantic registry before
+they reach a computation backend. `MathFunctions.json` defines LaTeX names,
+aliases, and arity (for example, `\\xyz` can alias `sin`). The ANTLR tree is
+lowered once into a backend-neutral `MathExpression`; numeric, SymEngine, and
+Dr.Jit evaluators then implement the same exhaustive set of canonical
+`MathFunctionID` values. Adding an alias is data-only, while adding a genuinely
+new operation requires typed implementations for each supported backend.
+
+The optional SymEngine LLVM evaluator is deliberately excluded from the
+SwiftPM build. The interpreter-style symbolic operations used by MorphoVu are
+available on both macOS and visionOS without a runtime code-generation
+dependency.
 
 ---
 
