@@ -118,7 +118,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				B30000000000000000000004 /* XCRemoteSwiftPackageReference "CPPSymEngine" */,
-				F7FD143C2FEDC1F6002F7E48 /* XCRemoteSwiftPackageReference "ManifoldCore" */,
+				F7FD143C2FEDC1F6002F7E48 /* XCLocalSwiftPackageReference "ManifoldCore" */,
 				F7FD143F2FEDC217002F7E48 /* XCRemoteSwiftPackageReference "TektonParsers" */,
 				B30000000000000000000011 /* XCRemoteSwiftPackageReference "DrJitCore" */,
 				B30000000000000000000012 /* XCRemoteSwiftPackageReference "LispPadCore" */,
@@ -304,10 +304,10 @@
 				"ENABLE_APP_SANDBOX[sdk=macosx*]" = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
-				"EXCLUDED_ARCHS[sdk=xrsimulator*]" = x86_64;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				"ENABLE_USER_SELECTED_FILES[sdk=macosx*]" = NO;
+				"EXCLUDED_ARCHS[sdk=xrsimulator*]" = x86_64;
 				GENERATE_INFOPLIST_FILE = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
@@ -352,9 +352,9 @@
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
-				"EXCLUDED_ARCHS[sdk=xrsimulator*]" = x86_64;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				ENABLE_USER_SELECTED_FILES = readonly;
+				"EXCLUDED_ARCHS[sdk=xrsimulator*]" = x86_64;
 				GENERATE_INFOPLIST_FILE = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
@@ -411,6 +411,13 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		F7FD143C2FEDC1F6002F7E48 /* XCLocalSwiftPackageReference "ManifoldCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Packages/ManifoldCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCRemoteSwiftPackageReference section */
 		B30000000000000000000004 /* XCRemoteSwiftPackageReference "CPPSymEngine" */ = {
 			isa = XCRemoteSwiftPackageReference;
@@ -439,14 +446,6 @@
 		B30000000000000000000017 /* XCRemoteSwiftPackageReference "KelvinCAS" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/SinanKarasu/KelvinCAS.git";
-			requirement = {
-				branch = main;
-				kind = branch;
-			};
-		};
-		F7FD143C2FEDC1F6002F7E48 /* XCRemoteSwiftPackageReference "ManifoldCore" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/SinanKarasu/ManifoldCore.git";
 			requirement = {
 				branch = main;
 				kind = branch;
@@ -485,7 +484,7 @@
 		};
 		F7FD143D2FEDC1F6002F7E48 /* ManifoldKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = F7FD143C2FEDC1F6002F7E48 /* XCRemoteSwiftPackageReference "ManifoldCore" */;
+			package = F7FD143C2FEDC1F6002F7E48 /* XCLocalSwiftPackageReference "ManifoldCore" */;
 			productName = ManifoldKit;
 		};
 		F7FD14402FEDC217002F7E48 /* TektonParsers */ = {
