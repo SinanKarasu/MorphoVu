@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import ManifoldKit
 import Observation
 import simd
 import SwiftUI
@@ -230,88 +231,10 @@ nonisolated struct MeshCurvatureField: Equatable, Sendable {
         }
     }
 
-    static func calculate(
-        positions: [SIMD3<Float>],
-        normals suppliedNormals: [SIMD3<Float>],
-        indices: [UInt32]
-    ) -> MeshCurvatureField? {
-        guard !positions.isEmpty, indices.count >= 3 else { return nil }
-
-        let count = positions.count
-        let points = positions.map { SIMD3<Double>(Double($0.x), Double($0.y), Double($0.z)) }
-        var angleSums = Array(repeating: 0.0, count: count)
-        var areas = Array(repeating: 0.0, count: count)
-        var laplacians = Array(repeating: SIMD3<Double>.zero, count: count)
-        var normalSums = Array(repeating: SIMD3<Double>.zero, count: count)
-
-        var triangle = 0
-        while triangle + 2 < indices.count {
-            let i0 = Int(indices[triangle])
-            let i1 = Int(indices[triangle + 1])
-            let i2 = Int(indices[triangle + 2])
-            triangle += 3
-            guard i0 < count, i1 < count, i2 < count else { continue }
-
-            let p0 = points[i0]
-            let p1 = points[i1]
-            let p2 = points[i2]
-            let e01 = p1 - p0
-            let e02 = p2 - p0
-            let faceNormal = simd_cross(e01, e02)
-            let twiceArea = simd_length(faceNormal)
-            guard twiceArea > 1e-14 else { continue }
-
-            let e10 = p0 - p1
-            let e12 = p2 - p1
-            let e20 = p0 - p2
-            let e21 = p1 - p2
-
-            let angle0 = cornerAngle(e01, e02)
-            let angle1 = cornerAngle(e10, e12)
-            let angle2 = cornerAngle(e20, e21)
-            angleSums[i0] += angle0
-            angleSums[i1] += angle1
-            angleSums[i2] += angle2
-
-            let thirdArea = twiceArea / 6
-            areas[i0] += thirdArea
-            areas[i1] += thirdArea
-            areas[i2] += thirdArea
-
-            let cot0 = simd_dot(e01, e02) / twiceArea
-            let cot1 = simd_dot(e10, e12) / twiceArea
-            let cot2 = simd_dot(e20, e21) / twiceArea
-            laplacians[i0] += cot2 * (p1 - p0) + cot1 * (p2 - p0)
-            laplacians[i1] += cot2 * (p0 - p1) + cot0 * (p2 - p1)
-            laplacians[i2] += cot1 * (p0 - p2) + cot0 * (p1 - p2)
-
-            normalSums[i0] += faceNormal
-            normalSums[i1] += faceNormal
-            normalSums[i2] += faceNormal
-        }
-
-        let hasSuppliedNormals = suppliedNormals.count == count
-        var gaussian = Array(repeating: Float.zero, count: count)
-        var mean = Array(repeating: Float.zero, count: count)
-
-        for index in 0..<count where areas[index] > 1e-14 {
-            let gaussianValue = (2 * Double.pi - angleSums[index]) / areas[index]
-            gaussian[index] = finiteFloat(gaussianValue)
-
-            let laplaceBeltrami = laplacians[index] / (2 * areas[index])
-            let normal: SIMD3<Double>
-            if hasSuppliedNormals {
-                let supplied = suppliedNormals[index]
-                normal = normalizedOrZero(SIMD3(Double(supplied.x), Double(supplied.y), Double(supplied.z)))
-            } else {
-                normal = normalizedOrZero(normalSums[index])
-            }
-            // With outward normals, the cotangent Laplacian of a convex surface
-            // points inward. Negating produces positive mean curvature for a sphere.
-            mean[index] = finiteFloat(-0.5 * simd_dot(laplaceBeltrami, normal))
-        }
-
-        return MeshCurvatureField(gaussian: gaussian, mean: mean)
+    init?(mesh: MeshData) {
+        guard mesh.hasCurvature else { return nil }
+        gaussian = mesh.gaussianCurvature
+        mean = mesh.meanCurvature
     }
 }
 
@@ -370,17 +293,4 @@ nonisolated struct CurvatureMapping: Equatable, Sendable {
         let percentile = magnitudes[percentileIndex]
         return percentile > 1e-12 ? percentile : absoluteMaximum
     }
-}
-
-nonisolated private func cornerAngle(_ first: SIMD3<Double>, _ second: SIMD3<Double>) -> Double {
-    atan2(simd_length(simd_cross(first, second)), simd_dot(first, second))
-}
-
-nonisolated private func normalizedOrZero(_ value: SIMD3<Double>) -> SIMD3<Double> {
-    let length = simd_length(value)
-    return length > 1e-14 ? value / length : .zero
-}
-
-nonisolated private func finiteFloat(_ value: Double) -> Float {
-    value.isFinite ? Float(value) : 0
 }

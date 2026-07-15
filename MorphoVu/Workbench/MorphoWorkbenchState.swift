@@ -177,14 +177,8 @@ final class MorphoWorkbenchState {
         Task { [weak self] in
             let result = await Task.detached(priority: .userInitiated) {
                 let solid = preset.makeSolid()
-                let mesh = solid.meshData()
-                let curvature = mesh.flatMap {
-                    MeshCurvatureField.calculate(
-                        positions: $0.positions,
-                        normals: $0.normals,
-                        indices: $0.indices
-                    )
-                }
+                let mesh = solid.meshData(includingCurvature: true)
+                let curvature = mesh.flatMap(MeshCurvatureField.init)
                 return (solid, mesh, curvature)
             }.value
 

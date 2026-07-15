@@ -21,12 +21,8 @@ struct CurvaturePresetIntegrationTests {
     }
 
     private static func field(for preset: MorphoPreset) -> MeshCurvatureField {
-        guard let mesh = preset.makeSolid().meshData(),
-              let field = MeshCurvatureField.calculate(
-                positions: mesh.positions,
-                normals: mesh.normals,
-                indices: mesh.indices
-              ) else {
+        guard let mesh = preset.makeSolid().meshData(includingCurvature: true),
+              let field = MeshCurvatureField(mesh: mesh) else {
             fatalError("could not calculate curvature for \(preset.title)")
         }
         require(field.gaussian.count == mesh.vertexCount, "curvature and vertex counts must match")

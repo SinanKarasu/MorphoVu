@@ -208,12 +208,12 @@ MorphoVu is a five-tab `TabView` (`ContentView.swift`), tinted with
 
 ### Curvature Visualization
 
-The Workbench can derive per-vertex Gaussian and signed mean curvature from the
-closed `MeshData` triangle mesh. Gaussian curvature uses angle deficit divided
-by barycentric vertex area; mean curvature uses the cotangent Laplacian and the
-outward vertex normal. This estimator is intentionally isolated behind
-`MeshCurvatureField`, so native curvature properties from Manifold can replace
-it later without changing the renderer or controls.
+The Workbench requests per-vertex Gaussian and signed mean curvature through
+`ManifoldKit.meshData(includingCurvature: true)`. Manifold's native
+`CalculateCurvature` implementation writes both fields into temporary vertex
+property channels during extraction; `MeshData` carries them alongside the
+positions, normals, and indices. `MeshCurvatureField` keeps the renderer
+independent of the package representation.
 
 `CurvatureDisplayPreferences` persists the selected measure, linear or signed
 asinh scaling, automatic 98th-percentile or fixed symmetric range, legend
