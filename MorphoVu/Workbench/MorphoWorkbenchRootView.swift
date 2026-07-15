@@ -136,6 +136,7 @@ struct MorphoWorkbenchRootView: View {
 
                 Spacer()
 
+                CurvatureControlButton(preferences: state.curvaturePreferences)
                 buildStatusBadge
             }
 
@@ -155,6 +156,8 @@ struct MorphoWorkbenchRootView: View {
                 .foregroundStyle(palette.secondaryInk)
 
 #if os(visionOS)
+            CurvatureControlButton(preferences: state.curvaturePreferences)
+
             Button {
                 openWindow(id: MorphoSceneWindowID.scene3D)
             } label: {

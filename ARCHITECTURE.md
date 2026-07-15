@@ -206,6 +206,23 @@ MorphoVu is a five-tab `TabView` (`ContentView.swift`), tinted with
 
 `MorphoWorkbenchState` is an `@Observable` object shared across the Workbench.
 
+### Curvature Visualization
+
+The Workbench can derive per-vertex Gaussian and signed mean curvature from the
+closed `MeshData` triangle mesh. Gaussian curvature uses angle deficit divided
+by barycentric vertex area; mean curvature uses the cotangent Laplacian and the
+outward vertex normal. This estimator is intentionally isolated behind
+`MeshCurvatureField`, so native curvature properties from Manifold can replace
+it later without changing the renderer or controls.
+
+`CurvatureDisplayPreferences` persists the selected measure, linear or signed
+asinh scaling, automatic 98th-percentile or fixed symmetric range, legend
+visibility, and seven editable colors. The renderer converts normalized
+curvature to a texture coordinate and samples a generated one-dimensional
+gradient through `PhysicallyBasedMaterial`. Zero therefore remains exactly at
+the chartreuse midpoint while RealityKit smoothly interpolates the scalar
+across each triangle.
+
 ### MorphoGeometry Envelope
 
 `MorphoGeometryEnvelope` in `Workbench/MorphoGeometry.swift` is the typed

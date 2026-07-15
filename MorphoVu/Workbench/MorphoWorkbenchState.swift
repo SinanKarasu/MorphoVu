@@ -128,6 +128,8 @@ enum MorphoPreset: String, CaseIterable, Identifiable, Codable, Sendable {
 @MainActor
 @Observable
 final class MorphoWorkbenchState {
+    let curvaturePreferences = CurvatureDisplayPreferences()
+
     var selectedPreset: MorphoPreset = .sphere {
         didSet {
             rebuildShape()
@@ -136,6 +138,7 @@ final class MorphoWorkbenchState {
 
     private(set) var solid: Solid = .sphere()
     private(set) var meshData: MeshData?
+    private(set) var curvatureField: MeshCurvatureField?
     private(set) var isBuilding = false
     private(set) var buildRevision = 0
     private(set) var lastError: String?
@@ -175,12 +178,20 @@ final class MorphoWorkbenchState {
             let result = await Task.detached(priority: .userInitiated) {
                 let solid = preset.makeSolid()
                 let mesh = solid.meshData()
-                return (solid, mesh)
+                let curvature = mesh.flatMap {
+                    MeshCurvatureField.calculate(
+                        positions: $0.positions,
+                        normals: $0.normals,
+                        indices: $0.indices
+                    )
+                }
+                return (solid, mesh, curvature)
             }.value
 
             guard let self else { return }
             solid = result.0
             meshData = result.1
+            curvatureField = result.2
             buildRevision += 1
             isBuilding = false
 

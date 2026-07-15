@@ -1,3 +1,5 @@
+import CoreGraphics
+import Metal
 import RealityKit
 import SwiftUI
 import ManifoldKit
@@ -16,6 +18,7 @@ struct MorphoSceneRenderView: View {
     @State private var modelEntity: ModelEntity?
     @State private var didSetupScene = false
     @State private var renderedRevision = -1
+    @State private var renderedCurvatureRevision = -1
 
     private var palette: MorphoTheme.Palette {
         MorphoTheme.palette(for: colorScheme)
@@ -38,6 +41,9 @@ struct MorphoSceneRenderView: View {
         .onChange(of: state.buildRevision) { _, _ in
             syncMesh()
         }
+        .onChange(of: state.curvaturePreferences.revision) { _, _ in
+            syncMesh()
+        }
         .gesture(orbitGesture)
 #if os(macOS)
         .onScrollWheel { event in
@@ -51,6 +57,18 @@ struct MorphoSceneRenderView: View {
                     .padding(10)
                     .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .padding()
+            }
+        }
+        .overlay(alignment: .bottom) {
+            if state.curvaturePreferences.isEnabled,
+               state.curvaturePreferences.showLegend,
+               state.curvatureField != nil {
+                CurvatureLegend(
+                    palette: state.curvaturePreferences.palette,
+                    quantity: state.curvaturePreferences.quantity,
+                    maximumMagnitude: curvatureMaximum
+                )
+                .padding(16)
             }
         }
     }
@@ -96,19 +114,40 @@ struct MorphoSceneRenderView: View {
 
     @MainActor
     private func syncMesh() {
-        guard renderedRevision != state.buildRevision else { return }
+        let curvatureRevision = state.curvaturePreferences.revision
+        guard renderedRevision != state.buildRevision ||
+                renderedCurvatureRevision != curvatureRevision else { return }
         guard let mesh = state.meshData, !mesh.isEmpty else { return }
-        guard let meshResource = try? makeMeshResource(from: mesh) else { return }
+
+        let preferences = state.curvaturePreferences
+        let curvatureMapping: CurvatureMapping?
+        if preferences.isEnabled, let field = state.curvatureField {
+            curvatureMapping = CurvatureMapping.make(
+                values: field.values(for: preferences.quantity),
+                scaleMode: preferences.scaleMode,
+                rangeMode: preferences.rangeMode,
+                fixedMaximum: preferences.fixedMaximum
+            )
+        } else {
+            curvatureMapping = nil
+        }
+
+        guard let meshResource = try? makeMeshResource(from: mesh, curvatureMapping: curvatureMapping),
+              let material = try? makeMaterial(
+                curvaturePalette: curvatureMapping == nil ? nil : preferences.palette
+              ) else { return }
 
         if let modelEntity {
             modelEntity.model?.mesh = meshResource
+            modelEntity.model?.materials = [material]
         } else {
-            let entity = ModelEntity(mesh: meshResource, materials: [makeMaterial()])
+            let entity = ModelEntity(mesh: meshResource, materials: [material])
             pivotEntity.addChild(entity)
             self.modelEntity = entity
         }
 
         renderedRevision = state.buildRevision
+        renderedCurvatureRevision = curvatureRevision
     }
 
     @MainActor
@@ -123,6 +162,16 @@ struct MorphoSceneRenderView: View {
         distance = max(1.4, min(14.0, distance - delta))
         syncCamera()
     }
+
+    private var curvatureMaximum: Float {
+        guard let field = state.curvatureField else { return 1 }
+        let preferences = state.curvaturePreferences
+        return CurvatureMapping.displayMaximum(
+            values: field.values(for: preferences.quantity),
+            rangeMode: preferences.rangeMode,
+            fixedMaximum: preferences.fixedMaximum
+        )
+    }
 }
 
 private struct OrbitState {
@@ -130,18 +179,52 @@ private struct OrbitState {
     let pitch: Float
 }
 
-private func makeMeshResource(from mesh: MeshData) throws -> MeshResource {
+private func makeMeshResource(
+    from mesh: MeshData,
+    curvatureMapping: CurvatureMapping?
+) throws -> MeshResource {
     var descriptor = MeshDescriptor(name: "morphovu.manifold")
     descriptor.positions = MeshBuffer(mesh.positions)
     if !mesh.normals.isEmpty {
         descriptor.normals = MeshBuffer(mesh.normals)
     }
+    if let curvatureMapping,
+       curvatureMapping.textureCoordinates.count == mesh.positions.count {
+        descriptor.textureCoordinates = MeshBuffer(curvatureMapping.textureCoordinates)
+    }
     descriptor.primitives = .triangles(mesh.indices)
     return try MeshResource.generate(from: [descriptor])
 }
 
-private func makeMaterial() -> RealityKit.Material {
+@MainActor
+private func makeMaterial(curvaturePalette: CurvaturePalette?) throws -> RealityKit.Material {
     var material = PhysicallyBasedMaterial()
+    if let curvaturePalette {
+        let image = try makeGradientImage(palette: curvaturePalette)
+        let texture = try TextureResource(
+            image: image,
+            withName: "morphovu.curvature-gradient",
+            options: .init(semantic: .color, mipmapsMode: .none)
+        )
+        let samplerDescriptor = MTLSamplerDescriptor()
+        samplerDescriptor.sAddressMode = .clampToEdge
+        samplerDescriptor.tAddressMode = .clampToEdge
+        samplerDescriptor.minFilter = .linear
+        samplerDescriptor.magFilter = .linear
+        let textureParameter = PhysicallyBasedMaterial.Texture(
+            texture,
+            sampler: .init(samplerDescriptor)
+        )
+#if os(macOS)
+        material.baseColor = .init(tint: .white, texture: textureParameter)
+#else
+        material.baseColor = .init(tint: .white, texture: textureParameter)
+#endif
+        material.roughness = .init(floatLiteral: 0.46)
+        material.metallic = .init(floatLiteral: 0)
+        return material
+    }
+
 #if os(macOS)
     let tint = NSColor(red: 0.39, green: 0.68, blue: 0.98, alpha: 1.0)
 #else
@@ -151,6 +234,91 @@ private func makeMaterial() -> RealityKit.Material {
     material.roughness = .init(floatLiteral: 0.28)
     material.metallic = .init(floatLiteral: 0.08)
     return material
+}
+
+private enum GradientImageError: Error {
+    case unavailable
+}
+
+private func makeGradientImage(palette: CurvaturePalette) throws -> CGImage {
+    let width = 256
+    let height = 2
+    var pixels = [UInt8]()
+    pixels.reserveCapacity(width * height * 4)
+
+    for _ in 0..<height {
+        for column in 0..<width {
+            let color = palette.color(at: Double(column) / Double(width - 1))
+            pixels.append(UInt8((min(1, max(0, color.red)) * 255).rounded()))
+            pixels.append(UInt8((min(1, max(0, color.green)) * 255).rounded()))
+            pixels.append(UInt8((min(1, max(0, color.blue)) * 255).rounded()))
+            pixels.append(UInt8((min(1, max(0, color.alpha)) * 255).rounded()))
+        }
+    }
+
+    guard let provider = CGDataProvider(data: Data(pixels) as CFData),
+          let colorSpace = CGColorSpace(name: CGColorSpace.sRGB),
+          let image = CGImage(
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
+            bitsPerPixel: 32,
+            bytesPerRow: width * 4,
+            space: colorSpace,
+            bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
+            provider: provider,
+            decode: nil,
+            shouldInterpolate: true,
+            intent: .defaultIntent
+          ) else {
+        throw GradientImageError.unavailable
+    }
+    return image
+}
+
+private struct CurvatureLegend: View {
+    let palette: CurvaturePalette
+    let quantity: CurvatureQuantity
+    let maximumMagnitude: Float
+
+    var body: some View {
+        VStack(spacing: 5) {
+            HStack(spacing: 10) {
+                Text(quantity.title)
+                    .font(.caption.weight(.semibold))
+                Text(quantity.unit)
+                    .font(.caption2.monospaced())
+                    .foregroundStyle(.secondary)
+            }
+
+            LinearGradient(
+                stops: palette.gradientStops,
+                startPoint: .leading,
+                endPoint: .trailing
+            )
+            .frame(width: 280, height: 12)
+            .clipShape(Capsule())
+            .overlay(Capsule().stroke(.white.opacity(0.45), lineWidth: 0.5))
+
+            HStack {
+                Text("−\(formattedMaximum)")
+                Spacer()
+                Text("0")
+                Spacer()
+                Text("+\(formattedMaximum)")
+            }
+            .font(.caption2.monospacedDigit())
+            .frame(width: 280)
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(.black.opacity(0.62), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private var formattedMaximum: String {
+        String(format: "%.3g", maximumMagnitude)
+    }
 }
 
 private func makeDirectionalLight() -> Entity {
