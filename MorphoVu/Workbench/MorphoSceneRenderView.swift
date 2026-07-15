@@ -124,6 +124,10 @@ struct MorphoSceneRenderView: View {
         if preferences.isEnabled, let field = state.curvatureField {
             curvatureMapping = CurvatureMapping.make(
                 values: field.values(for: preferences.quantity),
+                maxDihedralAngles: field.maxDihedralAngles,
+                surfaceMode: preferences.surfaceMode,
+                sharpAngle: preferences.sharpAngle,
+                rejectsOutliers: preferences.rejectsOutliers,
                 scaleMode: preferences.scaleMode,
                 rangeMode: preferences.rangeMode,
                 fixedMaximum: preferences.fixedMaximum
@@ -166,8 +170,15 @@ struct MorphoSceneRenderView: View {
     private var curvatureMaximum: Float {
         guard let field = state.curvatureField else { return 1 }
         let preferences = state.curvaturePreferences
-        return CurvatureMapping.displayMaximum(
+        let values = CurvatureMapping.preparedValues(
             values: field.values(for: preferences.quantity),
+            maxDihedralAngles: field.maxDihedralAngles,
+            surfaceMode: preferences.surfaceMode,
+            sharpAngle: preferences.sharpAngle,
+            rejectsOutliers: preferences.rejectsOutliers
+        )
+        return CurvatureMapping.displayMaximum(
+            values: values,
             rangeMode: preferences.rangeMode,
             fixedMaximum: preferences.fixedMaximum
         )

@@ -87,8 +87,9 @@ The Swift API in `ManifoldKit` exposes:
 - `Solid` — a watertight solid geometry value type with CSG operators
   (`+` union, `-` difference, `^` intersection), transforms, and
   `meshData() -> MeshData?`
-- `MeshData` — flat `[SIMD3<Float>]` positions, normals, and `[UInt32]` indices,
-  ready for `RealityKit.MeshDescriptor`
+- `MeshData` — flat `[SIMD3<Float>]` positions, normals, `[UInt32]` indices,
+  optional Gaussian/mean curvature fields, and per-vertex maximum incident
+  dihedral angles, ready for `RealityKit.MeshDescriptor`
 
 Bootstrap: `make bootstrap` or `Scripts/bootstrap-manifold.sh` builds upstream
 Manifold and stages the XCFramework into `vendor/`.
@@ -209,19 +210,24 @@ MorphoVu is a five-tab `TabView` (`ContentView.swift`), tinted with
 ### Curvature Visualization
 
 The Workbench requests per-vertex Gaussian and signed mean curvature through
-`ManifoldKit.meshData(includingCurvature: true)`. Manifold's native
-`CalculateCurvature` implementation writes both fields into temporary vertex
-property channels during extraction; `MeshData` carries them alongside the
-positions, normals, and indices. `MeshCurvatureField` keeps the renderer
-independent of the package representation.
+`ManifoldKit.meshData(includingCurvature:curvatureRefinement:)`. For refined
+analysis, Manifold first installs smooth interpolation tangents while retaining
+edges sharper than 45 degrees, then subdivides and runs its native
+`CalculateCurvature`. `MeshData` carries both fields and each vertex's maximum
+incident dihedral angle alongside positions, normals, and indices.
+`MeshCurvatureField` keeps the renderer independent of the package
+representation.
 
-`CurvatureDisplayPreferences` persists the selected measure, linear or signed
-asinh scaling, automatic 98th-percentile or fixed symmetric range, legend
-visibility, and seven editable colors. The renderer converts normalized
-curvature to a texture coordinate and samples a generated one-dimensional
-gradient through `PhysicallyBasedMaterial`. Zero therefore remains exactly at
-the chartreuse midpoint while RealityKit smoothly interpolates the scalar
-across each triangle.
+`CurvatureDisplayPreferences` persists the selected measure, regular-surface or
+raw-mesh interpretation, sharp-angle threshold, optional isolated-outlier
+rejection, linear or signed asinh scaling, automatic 98th-percentile or fixed
+symmetric range, legend visibility, and seven editable colors. Regular mode
+neutralizes samples on sharp edges and conservative Tukey-fence outliers before
+range calculation; raw mode preserves the complete native field. The renderer
+converts normalized curvature to a texture coordinate and samples a generated
+one-dimensional gradient through `PhysicallyBasedMaterial`. Zero therefore
+remains exactly at the chartreuse midpoint while RealityKit smoothly
+interpolates the scalar across each triangle.
 
 ### MorphoGeometry Envelope
 

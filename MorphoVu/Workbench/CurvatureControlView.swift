@@ -14,7 +14,7 @@ struct CurvatureControlButton: View {
         .tint(preferences.isEnabled ? MorphoTheme.accent : .secondary)
         .popover(isPresented: $isPresented, arrowEdge: .bottom) {
             CurvatureControlView(preferences: preferences)
-                .frame(width: 360)
+                .frame(width: 390)
                 .padding(18)
         }
         .accessibilityLabel("Curvature Control")
@@ -40,6 +40,35 @@ private struct CurvatureControlView: View {
             }
 
             Divider()
+
+            LabeledContent("Surface") {
+                Picker("Surface", selection: surfaceModeBinding) {
+                    ForEach(CurvatureSurfaceMode.allCases) { mode in
+                        Text(mode.title).tag(mode)
+                    }
+                }
+                .labelsHidden()
+                .pickerStyle(.segmented)
+                .frame(width: 210)
+            }
+
+            if preferences.surfaceMode == .regular {
+                LabeledContent("Sharp at") {
+                    HStack(spacing: 10) {
+                        Slider(value: sharpAngleBinding, in: 15...120, step: 5)
+                            .frame(width: 140)
+                        Text("\(Int(preferences.sharpAngle))°")
+                            .monospacedDigit()
+                            .frame(width: 36, alignment: .trailing)
+                    }
+                }
+
+                Toggle("Reject isolated outliers", isOn: outlierBinding)
+
+                Text("Regular mode neutralizes samples touching sharp edges before scaling. Raw mesh preserves Manifold’s complete discrete field.")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
 
             LabeledContent("Measure") {
                 Picker("Measure", selection: quantityBinding) {
@@ -129,6 +158,27 @@ private struct CurvatureControlView: View {
         Binding(
             get: { preferences.quantity },
             set: { preferences.quantity = $0 }
+        )
+    }
+
+    private var surfaceModeBinding: Binding<CurvatureSurfaceMode> {
+        Binding(
+            get: { preferences.surfaceMode },
+            set: { preferences.surfaceMode = $0 }
+        )
+    }
+
+    private var sharpAngleBinding: Binding<Double> {
+        Binding(
+            get: { preferences.sharpAngle },
+            set: { preferences.sharpAngle = $0 }
+        )
+    }
+
+    private var outlierBinding: Binding<Bool> {
+        Binding(
+            get: { preferences.rejectsOutliers },
+            set: { preferences.rejectsOutliers = $0 }
         )
     }
 

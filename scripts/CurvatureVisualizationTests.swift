@@ -5,7 +5,38 @@ import Foundation
 struct CurvatureVisualizationTests {
     static func main() {
         testMappings()
+        testRegularSurfaceFiltering()
         print("Curvature mapping tests passed")
+    }
+
+    private static func testRegularSurfaceFiltering() {
+        let sharpFiltered = CurvatureMapping.preparedValues(
+            values: [-100, 1, 1],
+            maxDihedralAngles: [75, 0, 0],
+            surfaceMode: .regular,
+            sharpAngle: 45,
+            rejectsOutliers: false
+        )
+        require(sharpFiltered == [0, 1, 1], "sharp samples must become neutral")
+
+        let values = Array(repeating: Float(1), count: 50) + [100]
+        let outlierFiltered = CurvatureMapping.preparedValues(
+            values: values,
+            maxDihedralAngles: [],
+            surfaceMode: .regular,
+            sharpAngle: 45,
+            rejectsOutliers: true
+        )
+        require(outlierFiltered.last == 0, "an isolated statistical outlier must become neutral")
+
+        let raw = CurvatureMapping.preparedValues(
+            values: [-100, 1, 1],
+            maxDihedralAngles: [75, 0, 0],
+            surfaceMode: .rawMesh,
+            sharpAngle: 45,
+            rejectsOutliers: true
+        )
+        require(raw == [-100, 1, 1], "raw mode must preserve every native sample")
     }
 
     private static func testMappings() {

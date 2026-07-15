@@ -60,6 +60,20 @@ enum CurvatureRangeMode: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
+enum CurvatureSurfaceMode: String, CaseIterable, Identifiable, Sendable {
+    case regular
+    case rawMesh
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .regular: "Regular"
+        case .rawMesh: "Raw mesh"
+        }
+    }
+}
+
 struct CurvatureRGBA: Codable, Equatable, Sendable {
     var red: Double
     var green: Double
@@ -165,6 +179,9 @@ final class CurvatureDisplayPreferences {
         static let fixedMaximum = "workbench.curvature.fixedMaximum"
         static let showLegend = "workbench.curvature.showLegend"
         static let palette = "workbench.curvature.palette"
+        static let surfaceMode = "workbench.curvature.surfaceMode"
+        static let sharpAngle = "workbench.curvature.sharpAngle"
+        static let rejectsOutliers = "workbench.curvature.rejectsOutliers"
     }
 
     private let defaults: UserDefaults
@@ -175,6 +192,13 @@ final class CurvatureDisplayPreferences {
     var rangeMode: CurvatureRangeMode { didSet { changed(Key.rangeMode, value: rangeMode.rawValue) } }
     var fixedMaximum: Double { didSet { changed(Key.fixedMaximum, value: fixedMaximum) } }
     var showLegend: Bool { didSet { changed(Key.showLegend, value: showLegend) } }
+    var surfaceMode: CurvatureSurfaceMode {
+        didSet { changed(Key.surfaceMode, value: surfaceMode.rawValue) }
+    }
+    var sharpAngle: Double { didSet { changed(Key.sharpAngle, value: sharpAngle) } }
+    var rejectsOutliers: Bool {
+        didSet { changed(Key.rejectsOutliers, value: rejectsOutliers) }
+    }
     var palette: CurvaturePalette {
         didSet {
             if let data = try? JSONEncoder().encode(palette) {
@@ -196,6 +220,12 @@ final class CurvatureDisplayPreferences {
         let storedMaximum = defaults.double(forKey: Key.fixedMaximum)
         fixedMaximum = storedMaximum > 0 ? storedMaximum : 1
         showLegend = defaults.object(forKey: Key.showLegend) as? Bool ?? true
+        surfaceMode = CurvatureSurfaceMode(
+            rawValue: defaults.string(forKey: Key.surfaceMode) ?? ""
+        ) ?? .regular
+        let storedSharpAngle = defaults.double(forKey: Key.sharpAngle)
+        sharpAngle = storedSharpAngle > 0 ? storedSharpAngle : 45
+        rejectsOutliers = defaults.object(forKey: Key.rejectsOutliers) as? Bool ?? true
         if let data = defaults.data(forKey: Key.palette),
            let decoded = try? JSONDecoder().decode(CurvaturePalette.self, from: data),
            decoded.colors.count >= 2 {
@@ -223,6 +253,7 @@ final class CurvatureDisplayPreferences {
 nonisolated struct MeshCurvatureField: Equatable, Sendable {
     let gaussian: [Float]
     let mean: [Float]
+    let maxDihedralAngles: [Float]
 
     func values(for quantity: CurvatureQuantity) -> [Float] {
         switch quantity {
@@ -235,6 +266,7 @@ nonisolated struct MeshCurvatureField: Equatable, Sendable {
         guard mesh.hasCurvature else { return nil }
         gaussian = mesh.gaussianCurvature
         mean = mesh.meanCurvature
+        maxDihedralAngles = mesh.maxDihedralAngles
     }
 }
 
@@ -244,19 +276,30 @@ nonisolated struct CurvatureMapping: Equatable, Sendable {
 
     static func make(
         values: [Float],
+        maxDihedralAngles: [Float] = [],
+        surfaceMode: CurvatureSurfaceMode = .rawMesh,
+        sharpAngle: Double = 45,
+        rejectsOutliers: Bool = false,
         scaleMode: CurvatureScaleMode,
         rangeMode: CurvatureRangeMode,
         fixedMaximum: Double
     ) -> CurvatureMapping {
-        let maximum = displayMaximum(
+        let prepared = preparedValues(
             values: values,
+            maxDihedralAngles: maxDihedralAngles,
+            surfaceMode: surfaceMode,
+            sharpAngle: sharpAngle,
+            rejectsOutliers: rejectsOutliers
+        )
+        let maximum = displayMaximum(
+            values: prepared,
             rangeMode: rangeMode,
             fixedMaximum: fixedMaximum
         )
         let knee = max(maximum * 0.05, Float.leastNormalMagnitude)
         let denominator = asinh(maximum / knee)
 
-        let coordinates = values.map { value -> SIMD2<Float> in
+        let coordinates = prepared.map { value -> SIMD2<Float> in
             guard value.isFinite else { return SIMD2(0.5, 0.5) }
             let signedUnit: Float
             switch scaleMode {
@@ -269,6 +312,55 @@ nonisolated struct CurvatureMapping: Equatable, Sendable {
             return SIMD2(unit, 0.5)
         }
         return CurvatureMapping(textureCoordinates: coordinates, maximumMagnitude: maximum)
+    }
+
+    static func preparedValues(
+        values: [Float],
+        maxDihedralAngles: [Float],
+        surfaceMode: CurvatureSurfaceMode,
+        sharpAngle: Double,
+        rejectsOutliers: Bool
+    ) -> [Float] {
+        guard surfaceMode == .regular else { return values }
+
+        var accepted = values.indices.map { index in
+            values[index].isFinite && (
+                maxDihedralAngles.count != values.count ||
+                maxDihedralAngles[index] < Float(sharpAngle)
+            )
+        }
+
+        if rejectsOutliers {
+            let candidates = values.indices.compactMap { accepted[$0] ? values[$0] : nil }.sorted()
+            if candidates.count >= 16 {
+                let lowerQuartile = percentile(candidates, fraction: 0.25)
+                let upperQuartile = percentile(candidates, fraction: 0.75)
+                let spread = upperQuartile - lowerQuartile
+                if spread > Float.leastNormalMagnitude {
+                    let lowerFence = lowerQuartile - 4.5 * spread
+                    let upperFence = upperQuartile + 4.5 * spread
+                    for index in values.indices where accepted[index] {
+                        accepted[index] = values[index] >= lowerFence && values[index] <= upperFence
+                    }
+                } else {
+                    let center = (lowerQuartile + upperQuartile) * 0.5
+                    let tolerance = max(abs(center) * 1e-4, 1e-6)
+                    let isolated = values.indices.filter {
+                        accepted[$0] && abs(values[$0] - center) > tolerance
+                    }
+                    if isolated.count <= max(1, candidates.count / 50) {
+                        for index in isolated {
+                            accepted[index] = false
+                        }
+                    }
+                }
+            }
+        }
+
+        // Zero is the neutral value of a signed curvature palette. Singular
+        // and rejected samples therefore do not smear an extreme color across
+        // otherwise regular triangles.
+        return values.indices.map { accepted[$0] ? values[$0] : 0 }
     }
 
     static func displayMaximum(
@@ -292,5 +384,13 @@ nonisolated struct CurvatureMapping: Equatable, Sendable {
         )
         let percentile = magnitudes[percentileIndex]
         return percentile > 1e-12 ? percentile : absoluteMaximum
+    }
+
+    private static func percentile(_ sorted: [Float], fraction: Double) -> Float {
+        let index = min(
+            sorted.count - 1,
+            Int((Double(sorted.count - 1) * fraction).rounded())
+        )
+        return sorted[index]
     }
 }
