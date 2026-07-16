@@ -62,6 +62,9 @@ final class ParserErrorCollector: BaseErrorListener {
 struct LineExpressionModel {
     let expression: MathExpression
 
+    var freeSymbolNames: [String] { expression.freeSymbolNames }
+    var parameterNames: [String] { freeSymbolNames.filter { $0 != "x" } }
+
     static func parse(
         _ equation: String,
         functionRegistry: MathFunctionRegistry = .bundled
@@ -102,30 +105,41 @@ struct LineExpressionModel {
     }
 
     func sampleLine3D(
-        a: Double,
-        b: Double,
+        parameters: [String: Double],
         xMin: Double,
         xMax: Double,
         sampleCount: Int
     ) throws -> LinePlotData {
+        let missingParameters = parameterNames.filter { parameters[$0] == nil }
+        if !missingParameters.isEmpty {
+            throw LineModelError.unsupported(
+                "missing parameter values: \(missingParameters.joined(separator: ", "))"
+            )
+        }
+
         // DrJit: vectorised GPU eval, handles non-linear expressions (sin, cos, poly, …)
         if let drjitPlot = try? sampleLine3DWithDrJit(
-            a: a, b: b, xMin: xMin, xMax: xMax, sampleCount: sampleCount
+            parameters: parameters,
+            xMin: xMin,
+            xMax: xMax,
+            sampleCount: sampleCount
         ) {
             return drjitPlot
         }
         // SymEngine: symbolic fallback — gives derivative info; linear-only
         #if os(macOS) || os(visionOS)
         if let symbolicPlot = try? sampleLine3DWithSymEngine(
-            a: a, b: b, xMin: xMin, xMax: xMax, sampleCount: sampleCount
+            parameters: parameters,
+            xMin: xMin,
+            xMax: xMax,
+            sampleCount: sampleCount
         ) {
             return symbolicPlot
         }
         #endif
         // Numeric: CPU fallback; handles nonlinear expressions without GPU acceleration.
         return try sampleLine3DNumeric(
-            a: a,
-            b: b,
+            parameters: parameters,
             xMin: xMin,
             xMax: xMax,
             sampleCount: sampleCount
@@ -133,8 +147,7 @@ struct LineExpressionModel {
     }
 
     private func sampleLine3DNumeric(
-        a: Double,
-        b: Double,
+        parameters: [String: Double],
         xMin: Double,
         xMax: Double,
         sampleCount: Int
@@ -151,7 +164,9 @@ struct LineExpressionModel {
         for i in 0..<sampleCount {
             let t = Double(i) / Double(sampleCount - 1)
             let x = xMin + (xMax - xMin) * t
-            let y = try evaluator.evaluate(variables: ["x": x, "a": a, "b": b])
+            var variables = parameters
+            variables["x"] = x
+            let y = try evaluator.evaluate(variables: variables)
             points.append(PlotPointN(x: x, y: y, z: 0, t: 0, w: 1))
         }
 
@@ -166,7 +181,7 @@ struct LineExpressionModel {
             backend: "numeric",
             symbolicExpression: nil,
             symbolicDerivative: nil,
-            freeSymbols: []
+            freeSymbols: freeSymbolNames
         )
     }
 

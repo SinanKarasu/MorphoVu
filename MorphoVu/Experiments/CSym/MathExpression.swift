@@ -27,6 +27,32 @@ indirect enum MathExpression: Sendable {
     }
 }
 
+extension MathExpression {
+    var freeSymbolNames: [String] {
+        var names: Set<String> = []
+        collectFreeSymbolNames(into: &names)
+        return names.sorted()
+    }
+
+    private func collectFreeSymbolNames(into names: inout Set<String>) {
+        switch self {
+        case .variable(let name):
+            names.insert(name)
+        case .binary(_, let lhs, let rhs):
+            lhs.collectFreeSymbolNames(into: &names)
+            rhs.collectFreeSymbolNames(into: &names)
+        case .unary(_, let value):
+            value.collectFreeSymbolNames(into: &names)
+        case .call(_, let arguments):
+            for argument in arguments {
+                argument.collectFreeSymbolNames(into: &names)
+            }
+        case .constant, .number:
+            break
+        }
+    }
+}
+
 struct LaTeXMathExpressionBuilder {
     let root: LaTeXMathParser.ProgContext
     let tokenTextByIndex: [Int: String]

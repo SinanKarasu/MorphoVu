@@ -4,8 +4,7 @@ import Foundation
 
 extension LineExpressionModel {
     func sampleLine3DWithSymEngine(
-        a: Double,
-        b: Double,
+        parameters: [String: Double],
         xMin: Double,
         xMax: Double,
         sampleCount: Int
@@ -18,9 +17,9 @@ extension LineExpressionModel {
         let derivative = try expression.differentiated(by: "x").expanded()
         let freeSymbols = try expression.freeSymbolNames()
 
-        let y0 = try evaluate(expression, variables: ["x": 0, "a": a, "b": b])
-        let y1 = try evaluate(expression, variables: ["x": 1, "a": a, "b": b])
-        let y2 = try evaluate(expression, variables: ["x": 2, "a": a, "b": b])
+        let y0 = try evaluate(expression, variables: variables(parameters, x: 0))
+        let y1 = try evaluate(expression, variables: variables(parameters, x: 1))
+        let y2 = try evaluate(expression, variables: variables(parameters, x: 2))
 
         let slope = y1 - y0
         let intercept = y0
@@ -35,7 +34,7 @@ extension LineExpressionModel {
         for i in 0..<sampleCount {
             let t = Double(i) / Double(sampleCount - 1)
             let x = xMin + (xMax - xMin) * t
-            let y = try evaluate(expression, variables: ["x": x, "a": a, "b": b])
+            let y = try evaluate(expression, variables: variables(parameters, x: x))
             points.append(PlotPointN(x: x, y: y, z: 0, t: 0, w: 1))
         }
 
@@ -52,6 +51,12 @@ extension LineExpressionModel {
 
     private func evaluate(_ expression: Basic, variables: [String: Double]) throws -> Double {
         try expression.substituting(variables).asDouble()
+    }
+
+    private func variables(_ parameters: [String: Double], x: Double) -> [String: Double] {
+        var variables = parameters
+        variables["x"] = x
+        return variables
     }
 }
 

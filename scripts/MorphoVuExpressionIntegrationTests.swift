@@ -22,6 +22,43 @@ enum MorphoVuExpressionIntegrationTests {
         guard abs(actual - expected) < 1e-12 else {
             throw TestFailure("Expected \(expected), received \(actual)")
         }
+
+        let parameterized = try LineExpressionModel.parse(
+            "y = a \\sin(b*x) + c^2",
+            functionRegistry: registry
+        )
+        guard parameterized.parameterNames == ["a", "b", "c"] else {
+            throw TestFailure(
+                "Expected dynamic parameters a, b, c; received \(parameterized.parameterNames)"
+            )
+        }
+
+        let parameterValues = ["a": 2.0, "b": 3.0, "c": -2.0]
+        let parameterEvaluator = MathExpressionNumericEvaluator(
+            expression: parameterized.expression
+        )
+        let parameterActual = try parameterEvaluator.evaluate(
+            variables: parameterValues.merging(["x": 0.5]) { _, rhs in rhs }
+        )
+        let parameterExpected = 2 * Foundation.sin(1.5) + 4
+        guard abs(parameterActual - parameterExpected) < 1e-12 else {
+            throw TestFailure(
+                "Expected \(parameterExpected), received \(parameterActual)"
+            )
+        }
+
+        let plot = try parameterized.sampleLine3D(
+            parameters: parameterValues,
+            xMin: 0,
+            xMax: 1,
+            sampleCount: 5
+        )
+        guard plot.freeSymbols == ["a", "b", "c", "x"] else {
+            throw TestFailure("Plot did not retain its free-symbol metadata")
+        }
+        guard abs(plot.points[0].y - 4) < 1e-5 else {
+            throw TestFailure("Parameterized sample did not apply c²")
+        }
     }
 }
 

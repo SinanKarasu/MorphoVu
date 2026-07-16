@@ -149,6 +149,13 @@ Dr.Jit evaluators then implement the same exhaustive set of canonical
 `MathFunctionID` values. Adding an alias is data-only, while adding a genuinely
 new operation requires typed implementations for each supported backend.
 
+`CSymExperimentView` derives its adjustable parameters from the expression's
+free symbols. The independent variable `x` is reserved for sampling; every
+other symbol receives a slider automatically, with retained symbols keeping
+their current values as the expression changes. The resulting parameter
+dictionary is passed unchanged to the numeric, SymEngine, and Dr.Jit
+evaluators.
+
 The optional SymEngine LLVM evaluator is deliberately excluded from the
 SwiftPM build. The interpreter-style symbolic operations used by MorphoVu are
 available on both macOS and visionOS without a runtime code-generation

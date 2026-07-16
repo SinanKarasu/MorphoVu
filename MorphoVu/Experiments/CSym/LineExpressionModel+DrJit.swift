@@ -6,8 +6,7 @@ import Foundation
 extension LineExpressionModel {
     /// Evaluates the parsed expression on the GPU for evenly-spaced x values.
     func sampleLine3DWithDrJit(
-        a: Double,
-        b: Double,
+        parameters: [String: Double],
         xMin: Double,
         xMax: Double,
         sampleCount: Int
@@ -19,11 +18,10 @@ extension LineExpressionModel {
         JITContext.initMetal()
 
         let xArray = JITContext.linspace(Float(xMin), Float(xMax), count: sampleCount)
-        let variables: [String: JITArray] = [
-            "x": xArray,
-            "a": JITContext.full(Float(a), count: sampleCount),
-            "b": JITContext.full(Float(b), count: sampleCount),
-        ]
+        var variables = parameters.mapValues {
+            JITContext.full(Float($0), count: sampleCount)
+        }
+        variables["x"] = xArray
 
         let builder = MathExpressionDrJitBuilder(expression: expression, count: sampleCount)
         let yValues = try builder.build(variables: variables).evaluate()
@@ -53,7 +51,7 @@ extension LineExpressionModel {
             backend: "drjit/metal",
             symbolicExpression: nil,
             symbolicDerivative: nil,
-            freeSymbols: []
+            freeSymbols: freeSymbolNames
         )
     }
 }
@@ -94,6 +92,10 @@ private struct MathExpressionDrJitBuilder {
             case .multiply: return left * right
             case .divide: return left / right
             case .power:
+                if case .number(let literal) = rhs,
+                   let exponent = Int(literal) {
+                    return integerPower(left, exponent: exponent)
+                }
                 // a^b = exp2(log2(a) * b), valid for positive a.
                 return (left.log2() * right).exp2()
             }
@@ -131,5 +133,23 @@ private struct MathExpressionDrJitBuilder {
 
     private func scalar(_ value: Float) -> JITArray {
         JITContext.full(value, count: count)
+    }
+
+    private func integerPower(_ base: JITArray, exponent: Int) -> JITArray {
+        guard exponent != 0 else { return scalar(1) }
+
+        var result = scalar(1)
+        var factor = base
+        var remaining = abs(exponent)
+        while remaining > 0 {
+            if remaining & 1 == 1 {
+                result = result * factor
+            }
+            remaining >>= 1
+            if remaining > 0 {
+                factor = factor * factor
+            }
+        }
+        return exponent < 0 ? scalar(1) / result : result
     }
 }

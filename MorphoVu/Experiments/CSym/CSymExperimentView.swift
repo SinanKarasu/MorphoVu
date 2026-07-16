@@ -6,9 +6,8 @@ import SceneKit
 struct CSymExperimentView: View {
     @Environment(\.colorScheme) private var colorScheme
 
-    @State private var input = "y = a x + b"
-    @State private var aValue = 1.0
-    @State private var bValue = 0.0
+    @State private var input = "y = a \\sin(b*x) + c^2"
+    @State private var parameterValues: [String: Double] = [:]
     @State private var gridOpacity = 1.0
     @State private var cameraNode: SCNNode
     @State private var scene: SCNScene
@@ -38,17 +37,7 @@ struct CSymExperimentView: View {
                 .textFieldStyle(.roundedBorder)
                 .pythonTextInputTraits()
 
-            HStack(spacing: 20) {
-                VStack(alignment: .leading) {
-                    Text("a = \(aValue.formatted(.number.precision(.fractionLength(2))))")
-                    Slider(value: $aValue, in: -10...10, step: 0.1)
-                }
-
-                VStack(alignment: .leading) {
-                    Text("b = \(bValue.formatted(.number.precision(.fractionLength(2))))")
-                    Slider(value: $bValue, in: -10...10, step: 0.1)
-                }
-            }
+            parameterControls
 
             VStack(alignment: .leading) {
                 Text("grid = \(Int((gridOpacity * 100).rounded()))%")
@@ -79,12 +68,13 @@ struct CSymExperimentView: View {
         .padding(16)
         .frame(minWidth: 980, minHeight: 740)
         .onAppear {
+            refreshParameters()
             replot()
         }
-        .onChange(of: aValue) { _, _ in
-            replot()
+        .onChange(of: input) { _, _ in
+            refreshParameters()
         }
-        .onChange(of: bValue) { _, _ in
+        .onChange(of: parameterValues) { _, _ in
             replot()
         }
         .onChange(of: gridOpacity) { _, _ in
@@ -95,11 +85,41 @@ struct CSymExperimentView: View {
         }
     }
 
+    @ViewBuilder
+    private var parameterControls: some View {
+        let names = parameterValues.keys.sorted()
+        if names.isEmpty {
+            Text("No adjustable parameters")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        } else {
+            LazyVGrid(
+                columns: [GridItem(.adaptive(minimum: 220), spacing: 20)],
+                alignment: .leading,
+                spacing: 10
+            ) {
+                ForEach(names, id: \.self) { name in
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("\(name) = \(parameterValues[name, default: 1].formatted(.number.precision(.fractionLength(2))))")
+                            .font(.system(.caption, design: .monospaced))
+                        Slider(value: parameterBinding(for: name), in: -10...10, step: 0.1)
+                    }
+                }
+            }
+        }
+    }
+
     private func replot() {
         let isDark = colorScheme == .dark
         do {
             let model = try LineExpressionModel.parse(input)
-            let plot = try model.sampleLine3D(a: aValue, b: bValue, xMin: -10, xMax: 10, sampleCount: 180)
+            let parameters = synchronizeParameters(with: model)
+            let plot = try model.sampleLine3D(
+                parameters: parameters,
+                xMin: -10,
+                xMax: 10,
+                sampleCount: 180
+            )
             PlotSceneFactory.updateScene(
                 scene,
                 with: plot,
@@ -120,32 +140,52 @@ struct CSymExperimentView: View {
         }
     }
 
+    private func refreshParameters() {
+        guard let model = try? LineExpressionModel.parse(input) else { return }
+        synchronizeParameters(with: model)
+    }
+
+    @discardableResult
+    private func synchronizeParameters(with model: LineExpressionModel) -> [String: Double] {
+        let names = Set(model.parameterNames)
+        var updated = parameterValues.filter { names.contains($0.key) }
+        for name in model.parameterNames where updated[name] == nil {
+            updated[name] = 1
+        }
+        if updated != parameterValues {
+            parameterValues = updated
+        }
+        return updated
+    }
+
+    private func parameterBinding(for name: String) -> Binding<Double> {
+        Binding(
+            get: { parameterValues[name] ?? 1 },
+            set: { parameterValues[name] = $0 }
+        )
+    }
+
     private var sceneContainerBackground: Color {
         Color(nsColor: .controlBackgroundColor)
     }
 
     private func statusText(for plot: LinePlotData) -> String {
+        let parameters = plot.freeSymbols.filter { $0 != "x" }
+        let parameterText = parameters.isEmpty ? "none" : parameters.joined(separator: ", ")
         if let derivative = plot.symbolicDerivative {
             let symbols = plot.freeSymbols.isEmpty ? "none" : plot.freeSymbols.joined(separator: ", ")
             return "\(plot.backend) | d/dx = \(derivative) | free: \(symbols)"
         }
 
-        return String(
-            format: "%@ | line: y = %.3fx + %.3f | points: %d",
-            plot.backend,
-            plot.estimatedSlope,
-            plot.estimatedIntercept,
-            plot.points.count
-        )
+        return "\(plot.backend) | parameters: \(parameterText) | points: \(plot.points.count)"
     }
 }
 
 #elseif os(visionOS)
 
 struct CSymExperimentView: View {
-    @State private var input       = "y = \\sin(x)"
-    @State private var aValue      = 1.0
-    @State private var bValue      = 0.0
+    @State private var input       = "y = a \\sin(b*x) + c^2"
+    @State private var parameterValues: [String: Double] = [:]
     @State private var gridOpacity = 1.0
     @State private var status      = ""
     @State private var parseError: String? = nil
@@ -164,7 +204,13 @@ struct CSymExperimentView: View {
                 gridOpacity: Float(gridOpacity)
             )
         }
-        .onAppear { replot() }
+        .onAppear {
+            refreshParameters()
+            replot()
+        }
+        .onChange(of: input) { _, _ in
+            refreshParameters()
+        }
     }
 
     // MARK: - Control panel
@@ -182,8 +228,19 @@ struct CSymExperimentView: View {
                 .pythonTextInputTraits()
                 .onSubmit { replot() }
 
-            paramSlider("a", value: $aValue, range: -10...10, step: 0.1)
-            paramSlider("b", value: $bValue, range: -10...10, step: 0.1)
+            ForEach(parameterValues.keys.sorted(), id: \.self) { name in
+                paramSlider(
+                    name,
+                    value: parameterBinding(for: name),
+                    range: -10...10,
+                    step: 0.1
+                )
+            }
+            if parameterValues.isEmpty {
+                Text("No adjustable parameters")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             paramSlider("grid", value: $gridOpacity, range: 0...1, step: 0.01)
 
             Button("Plot") { replot() }
@@ -231,8 +288,9 @@ struct CSymExperimentView: View {
     private func replot() {
         do {
             let model = try LineExpressionModel.parse(input)
+            let parameters = synchronizeParameters(with: model)
             let data  = try model.sampleLine3D(
-                a: aValue, b: bValue,
+                parameters: parameters,
                 xMin: -10, xMax: 10, sampleCount: 180
             )
             plotData   = data
@@ -247,14 +305,35 @@ struct CSymExperimentView: View {
         }
     }
 
-    private func statusText(for plot: LinePlotData) -> String {
-        String(
-            format: "%@ | y ≈ %.3fx + %.3f | %d pts",
-            plot.backend,
-            plot.estimatedSlope,
-            plot.estimatedIntercept,
-            plot.points.count
+    private func refreshParameters() {
+        guard let model = try? LineExpressionModel.parse(input) else { return }
+        synchronizeParameters(with: model)
+    }
+
+    @discardableResult
+    private func synchronizeParameters(with model: LineExpressionModel) -> [String: Double] {
+        let names = Set(model.parameterNames)
+        var updated = parameterValues.filter { names.contains($0.key) }
+        for name in model.parameterNames where updated[name] == nil {
+            updated[name] = 1
+        }
+        if updated != parameterValues {
+            parameterValues = updated
+        }
+        return updated
+    }
+
+    private func parameterBinding(for name: String) -> Binding<Double> {
+        Binding(
+            get: { parameterValues[name] ?? 1 },
+            set: { parameterValues[name] = $0 }
         )
+    }
+
+    private func statusText(for plot: LinePlotData) -> String {
+        let parameters = plot.freeSymbols.filter { $0 != "x" }
+        let parameterText = parameters.isEmpty ? "none" : parameters.joined(separator: ", ")
+        return "\(plot.backend) | parameters: \(parameterText) | \(plot.points.count) pts"
     }
 }
 
