@@ -121,7 +121,7 @@ print(sympy.expand((x+1)**2))
     private var platformStatus: String {
         #if os(macOS)
         if PythonSupportPaths.discover().appPackages != nil {
-            return "Uses local python3 with bundled PyDE app_packages until the embedded runtime lands."
+            return "Uses local python3 with shared PythonRuntime packages until the embedded runtime lands."
         }
         return "Uses local python3 until the embedded runtime lands."
         #else

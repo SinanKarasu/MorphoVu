@@ -145,23 +145,23 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		B50000000000000000000001 /* Sync PyDE Python Support */ = {
+		B50000000000000000000001 /* Sync Python Runtime Resources */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			inputPaths = (
-				"$(SRCROOT)/../../_Experiments/SwiftPython/PyDE-master/app",
-				"$(SRCROOT)/../../_Experiments/SwiftPython/PyDE-master/app_packages",
+				"$(PYTHON_RUNTIME_ROOT)/Resources/app",
+				"$(PYTHON_RUNTIME_ROOT)/Resources/app_packages",
 			);
-			name = "Sync PyDE Python Support";
+			name = "Sync Python Runtime Resources";
 			outputPaths = (
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/app",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/app_packages",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -eu\nPYDE_ROOT=\"${SRCROOT}/../../_Experiments/SwiftPython/PyDE-master\"\nDEST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\"\nif [ ! -d \"${PYDE_ROOT}\" ]; then\n    echo \"warning: PyDE root not found at ${PYDE_ROOT}; skipping Python support sync\"\n    exit 0\nfi\nmkdir -p \"${DEST}\"\nfor name in app app_packages; do\n    SRC=\"${PYDE_ROOT}/${name}\"\n    if [ -d \"${SRC}\" ]; then\n        rm -rf \"${DEST}/${name}\"\n        /usr/bin/ditto \"${SRC}\" \"${DEST}/${name}\"\n    fi\ndone\n";
+			shellScript = "set -eu\nRUNTIME_ROOT=\"${PYTHON_RUNTIME_ROOT}\"\nDEST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\"\nif [ ! -d \"${RUNTIME_ROOT}\" ]; then\n    echo \"error: PythonRuntime not found at ${RUNTIME_ROOT}\" >&2\n    exit 1\nfi\nmkdir -p \"${DEST}\"\nfor name in app app_packages; do\n    SRC=\"${RUNTIME_ROOT}/Resources/${name}\"\n    if [ ! -d \"${SRC}\" ]; then\n        echo \"error: Python runtime resource missing at ${SRC}\" >&2\n        exit 1\n    fi\n    rm -rf \"${DEST}/${name}\"\n    /usr/bin/ditto \"${SRC}\" \"${DEST}/${name}\"\ndone\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -326,6 +326,7 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = org.bozuk.MorphoVu;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PYTHON_RUNTIME_ROOT = "$(SRCROOT)/../../Packages/PythonRuntime";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -373,6 +374,7 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = org.bozuk.MorphoVu;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PYTHON_RUNTIME_ROOT = "$(SRCROOT)/../../Packages/PythonRuntime";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
