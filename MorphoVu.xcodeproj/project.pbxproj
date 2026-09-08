@@ -10,6 +10,7 @@
 		B10000000000000000000004 /* CPPSymEngine in Frameworks */ = {isa = PBXBuildFile; productRef = B40000000000000000000004 /* CPPSymEngine */; };
 		B30000000000000000000014 /* LispPadCore in Frameworks */ = {isa = PBXBuildFile; productRef = B30000000000000000000013 /* LispPadCore */; };
 		B30000000000000000000016 /* KelvinGUI in Frameworks */ = {isa = PBXBuildFile; productRef = B30000000000000000000015 /* KelvinGUI */; };
+		C10000000000000000000001 /* MathInputCore in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000003 /* MathInputCore */; };
 		F795E8092FEB70CA00D972D7 /* DrJitKit in Frameworks */ = {isa = PBXBuildFile; productRef = F795E8082FEB70CA00D972D7 /* DrJitKit */; };
 		F7FD143E2FEDC1F6002F7E48 /* ManifoldKit in Frameworks */ = {isa = PBXBuildFile; productRef = F7FD143D2FEDC1F6002F7E48 /* ManifoldKit */; };
 		F7FD14412FEDC217002F7E48 /* TektonParsers in Frameworks */ = {isa = PBXBuildFile; productRef = F7FD14402FEDC217002F7E48 /* TektonParsers */; };
@@ -32,6 +33,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C10000000000000000000001 /* MathInputCore in Frameworks */,
 				F7FD143E2FEDC1F6002F7E48 /* ManifoldKit in Frameworks */,
 				B10000000000000000000004 /* CPPSymEngine in Frameworks */,
 				F7FD14412FEDC217002F7E48 /* TektonParsers in Frameworks */,
@@ -81,6 +83,7 @@
 			);
 			name = MorphoVu;
 			packageProductDependencies = (
+				C10000000000000000000003 /* MathInputCore */,
 				B40000000000000000000004 /* CPPSymEngine */,
 				B30000000000000000000013 /* LispPadCore */,
 				F795E8082FEB70CA00D972D7 /* DrJitKit */,
@@ -117,6 +120,7 @@
 			mainGroup = F71EBA9D2F7B181100FDC9C2;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				C10000000000000000000002 /* XCLocalSwiftPackageReference "../../Packages/MathInputCore" */,
 				B30000000000000000000004 /* XCRemoteSwiftPackageReference "CPPSymEngine" */,
 				F7FD143C2FEDC1F6002F7E48 /* XCLocalSwiftPackageReference "ManifoldCore" */,
 				F7FD143F2FEDC217002F7E48 /* XCRemoteSwiftPackageReference "TektonParsers" */,
@@ -414,6 +418,10 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
+		C10000000000000000000002 /* XCLocalSwiftPackageReference "../../Packages/MathInputCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Packages/MathInputCore;
+		};
 		F7FD143C2FEDC1F6002F7E48 /* XCLocalSwiftPackageReference "ManifoldCore" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../../Packages/ManifoldCore;
@@ -478,6 +486,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = B30000000000000000000004 /* XCRemoteSwiftPackageReference "CPPSymEngine" */;
 			productName = CPPSymEngine;
+		};
+		C10000000000000000000003 /* MathInputCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C10000000000000000000002 /* XCLocalSwiftPackageReference "../../Packages/MathInputCore" */;
+			productName = MathInputCore;
 		};
 		F795E8082FEB70CA00D972D7 /* DrJitKit */ = {
 			isa = XCSwiftPackageProductDependency;

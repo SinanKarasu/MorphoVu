@@ -1,525 +1,508 @@
+import MathInputCore
 import SwiftUI
 
-private enum KeyPresentationMode: String, CaseIterable, Identifiable {
-    case symbol
-    case stacked
-    case physical
+private enum MathNotationMode: String, CaseIterable, Identifiable {
+  case unicode
+  case ascii
+  case latex
 
-    var id: String { rawValue }
+  var id: String { rawValue }
 
-    var title: String {
-        switch self {
-        case .symbol:
-            "Symbol"
-        case .stacked:
-            "Stacked"
-        case .physical:
-            "Physical"
-        }
+  var title: String {
+    switch self {
+    case .unicode: "Unicode"
+    case .ascii: "ASCII"
+    case .latex: "LaTeX"
     }
+  }
 }
 
 struct KeyboardLabView: View {
-    @Environment(\.colorScheme) private var colorScheme
-    @StateObject private var store = MathKeyboardStore()
-    @State private var selectedLayerID = "option"
-    @State private var query = ""
-    @State private var keyScale = 1.16
-    @State private var presentationMode: KeyPresentationMode = .stacked
-    @State private var showDeadKeys = true
-    @State private var emphasizeDeadKeys = true
+  @Environment(\.colorScheme) private var colorScheme
+  @State private var document = MathInputDocument()
+  @State private var query = ""
+  @State private var identifier = ""
+  @State private var notationMode = MathNotationMode.unicode
+  @State private var inputSource = MathInputSource.virtualKeyboard
+  @State private var errorMessage: String?
 
-    private var palette: LabTheme.Palette {
-        LabTheme.palette(for: colorScheme)
-    }
+  private let reducer = MathInputReducer()
+  private let symbols = MathSymbolCatalog.geometricStarter
+  private let templates = MathTemplateCatalog.mathematicalDefaults
 
-    var body: some View {
-        Group {
-            if let layout = store.layout {
-                keyboardLab(layout)
-                    .onAppear {
-                        if layout.layers.contains(where: { $0.id == selectedLayerID }) == false {
-                            selectedLayerID = layout.defaultLayerID
-                        }
-                    }
-            } else if let errorMessage = store.errorMessage {
-                VStack(spacing: 16) {
-                    Image(systemName: "keyboard.badge.ellipsis")
-                        .font(.system(size: 42))
-                        .foregroundStyle(palette.accent)
-                    Text("Keyboard Lab Unavailable")
-                        .font(.title2.bold())
-                    Text(errorMessage)
-                        .foregroundStyle(palette.secondaryInk)
-                        .multilineTextAlignment(.center)
-                    Button("Reload Layout") {
-                        store.load()
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(palette.accent)
-                }
-                .padding(32)
-                .foregroundStyle(palette.ink)
-            } else {
-                ProgressView("Loading MathUnicode layout...")
-                    .padding(32)
-                    .tint(palette.accent)
-            }
+  private var palette: LabTheme.Palette {
+    LabTheme.palette(for: colorScheme)
+  }
+
+  private var filteredSymbols: [MathSymbolDefinition] {
+    symbols.search(query.trimmingCharacters(in: .whitespacesAndNewlines))
+  }
+
+  var body: some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 24) {
+        header
+        editorCard
+        controls
+
+        ViewThatFits(in: .horizontal) {
+          HStack(alignment: .top, spacing: 20) {
+            symbolPalette
+            templatePalette
+          }
+
+          VStack(alignment: .leading, spacing: 20) {
+            symbolPalette
+            templatePalette
+          }
         }
+      }
+      .padding(24)
     }
+    .foregroundStyle(palette.ink)
+    .tint(palette.accent)
+    .background(
+      LinearGradient(
+        colors: [palette.shellStart, palette.shellEnd],
+        startPoint: .topLeading,
+        endPoint: .bottomTrailing
+      )
+    )
+  }
 
-    private func keyboardLab(_ layout: MathKeyboardLayout) -> some View {
-        let currentLayer = layout.layers.first(where: { $0.id == selectedLayerID }) ?? layout.layers[0]
-        let visibleSymbols = symbols(for: currentLayer)
+  private var header: some View {
+    HStack(alignment: .center, spacing: 18) {
+      Image(systemName: "function")
+        .font(.system(size: 36, weight: .semibold))
+        .foregroundStyle(palette.accentStrong)
+        .frame(width: 72, height: 72)
+        .background(palette.accentSoft, in: RoundedRectangle(cornerRadius: 18))
 
-        return ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                header(layout)
-                controls(layout)
-                symbolShelf(symbols: visibleSymbols)
+      VStack(alignment: .leading, spacing: 8) {
+        Text("Semantic Math Input Lab")
+          .font(.largeTitle.bold())
 
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .top, spacing: 20) {
-                        keyboardCard(layer: currentLayer)
-                        if showDeadKeys {
-                            deadKeysCard(layout.deadKeys)
-                                .frame(maxWidth: 340)
-                        }
-                    }
+        Text(
+          "One structured document, whether input arrives from touch, hardware keys, accessibility, or a spatial tool."
+        )
+        .foregroundStyle(palette.secondaryInk)
 
-                    VStack(alignment: .leading, spacing: 20) {
-                        keyboardCard(layer: currentLayer)
-                        if showDeadKeys {
-                            deadKeysCard(layout.deadKeys)
-                        }
-                    }
-                }
-            }
-            .padding(24)
+        Text(
+          "Keys dispatch semantic commands. Unicode, ASCII, and LaTeX are views of the same symbol identity."
+        )
+        .font(.subheadline)
+        .foregroundStyle(palette.secondaryInk)
+      }
+    }
+    .labCard(palette: palette, cornerRadius: 28)
+  }
+
+  private var editorCard: some View {
+    VStack(alignment: .leading, spacing: 16) {
+      HStack {
+        Label("Structured Document", systemImage: "text.cursor")
+          .font(.title3.bold())
+        Spacer()
+        Text("revision \(document.revision)")
+          .font(.caption.monospaced())
+          .foregroundStyle(palette.secondaryInk)
+      }
+
+      Text(renderedDocument)
+        .font(.system(.title2, design: .monospaced))
+        .textSelection(.enabled)
+        .frame(maxWidth: .infinity, minHeight: 92, alignment: .topLeading)
+        .padding(18)
+        .foregroundStyle(palette.outputInk)
+        .background(palette.outputPanel, in: RoundedRectangle(cornerRadius: 18))
+
+      HStack(spacing: 14) {
+        Label(
+          "\(document.root.nodes.count) root nodes",
+          systemImage: "point.3.connected.trianglepath.dotted")
+        Label("depth \(document.cursor.slotPath.steps.count)", systemImage: "arrow.down.right")
+        if document.selection != nil {
+          Label("selection", systemImage: "selection.pin.in.out")
         }
-        .foregroundStyle(palette.ink)
-        .tint(palette.accent)
-        .background(
-            LinearGradient(
-                colors: [
-                    palette.shellStart,
-                    palette.shellEnd
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        )
+        Spacer()
+        Text(errorMessage ?? "Ready")
+          .foregroundStyle(errorMessage == nil ? palette.secondaryInk : Color.red)
+      }
+      .font(.caption)
     }
+    .labCard(palette: palette, cornerRadius: 28)
+  }
 
-    private func header(_ layout: MathKeyboardLayout) -> some View {
-        HStack(alignment: .center, spacing: 18) {
-            Image("MathUnicodeIcon")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 72, height: 72)
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .shadow(radius: 12, y: 6)
+  private var controls: some View {
+    VStack(alignment: .leading, spacing: 16) {
+      Text("Editing")
+        .font(.title3.bold())
 
-            VStack(alignment: .leading, spacing: 8) {
-                Text("\(layout.name) Lab")
-                    .font(.largeTitle.bold())
-
-                Text("A SwiftUI playground for trying keyboard geometry and modifier layers before you lock in a VisionOS layout.")
-                    .foregroundStyle(palette.secondaryInk)
-
-                Text("Start with the published MathUnicode layout, then use this as a staging point for a VisionOS-first design.")
-                    .font(.subheadline)
-                    .foregroundStyle(palette.secondaryInk)
-            }
+      ViewThatFits(in: .horizontal) {
+        HStack(alignment: .bottom, spacing: 18) {
+          notationPicker
+          sourcePicker
+          identifierInput
         }
-        .padding(24)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .fill(palette.panel)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .stroke(palette.panelStroke, lineWidth: 1)
-        )
-        .shadow(color: palette.softShadow, radius: 14, y: 8)
-    }
 
-    private func controls(_ layout: MathKeyboardLayout) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("Controls")
-                .font(.title3.bold())
-
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top, spacing: 20) {
-                    layerPicker(layout)
-                    presentationControls
-                    searchControls
-                }
-
-                VStack(alignment: .leading, spacing: 16) {
-                    layerPicker(layout)
-                    presentationControls
-                    searchControls
-                }
-            }
-        }
-        .padding(20)
-        .background(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(palette.panelTint)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .stroke(palette.panelTintStroke, lineWidth: 1)
-        )
-        .shadow(color: palette.softShadow, radius: 12, y: 6)
-    }
-
-    private func layerPicker(_ layout: MathKeyboardLayout) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Layer")
-                .font(.headline)
-            Picker("Layer", selection: $selectedLayerID) {
-                ForEach(layout.layers) { layer in
-                    Text(layer.title).tag(layer.id)
-                }
-            }
-            .pickerStyle(.segmented)
-            .frame(maxWidth: 420)
-        }
-    }
-
-    private var presentationControls: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Presentation")
-                .font(.headline)
-
-            Picker("Mode", selection: $presentationMode) {
-                ForEach(KeyPresentationMode.allCases) { mode in
-                    Text(mode.title).tag(mode)
-                }
-            }
-            .pickerStyle(.segmented)
-
-            HStack {
-                Text("Key Scale")
-                Slider(value: $keyScale, in: 0.82...1.4)
-                Text("\(keyScale, format: .number.precision(.fractionLength(2)))x")
-                    .monospacedDigit()
-                    .foregroundStyle(palette.secondaryInk)
-                    .frame(width: 52, alignment: .trailing)
-            }
-
-            Toggle("Show dead-key notes", isOn: $showDeadKeys)
-            Toggle("Emphasize dead keys on the board", isOn: $emphasizeDeadKeys)
-        }
-        .frame(maxWidth: 420, alignment: .leading)
-    }
-
-    private var searchControls: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Filter")
-                .font(.headline)
-            TextField("Search symbol or physical key", text: $query)
-                .pythonTextInputTraits()
-                .textFieldStyle(.roundedBorder)
-
-            Text("Search keeps the keyboard shape intact and just dims non-matching keys.")
-                .font(.footnote)
-                .foregroundStyle(palette.secondaryInk)
-        }
-        .frame(maxWidth: 320, alignment: .leading)
-    }
-
-    private func symbolShelf(symbols: [String]) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Current Layer Snapshot")
-                .font(.title3.bold())
-
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    ForEach(symbols, id: \.self) { symbol in
-                        Text(symbol)
-                            .font(.title3.weight(.semibold))
-                            .foregroundStyle(palette.accentStrong)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
-                            .background(
-                                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                    .fill(palette.accentSoft)
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                    .stroke(palette.panelStroke, lineWidth: 1)
-                            )
-                    }
-                }
-                .padding(.vertical, 4)
-            }
-        }
-        .padding(20)
-        .background(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(palette.panelTint)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .stroke(palette.panelTintStroke, lineWidth: 1)
-        )
-        .shadow(color: palette.softShadow, radius: 12, y: 6)
-    }
-
-    private func keyboardCard(layer: MathKeyboardLayer) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(layer.title)
-                .font(.title3.bold())
-
-            ScrollView(.horizontal, showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 12) {
-                    ForEach(Array(layer.rows.enumerated()), id: \.offset) { _, row in
-                        HStack(alignment: .top, spacing: 10) {
-                            ForEach(Array(row.enumerated()), id: \.offset) { _, key in
-                                KeyTileView(
-                                    key: key,
-                                    scale: keyScale,
-                                    presentationMode: presentationMode,
-                                    highlightDeadKeys: emphasizeDeadKeys,
-                                    matchesQuery: keyMatchesQuery(key)
-                                )
-                            }
-                        }
-                    }
-                }
-                .padding(4)
-            }
-        }
-        .padding(20)
-        .background(
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .fill(palette.panel)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .stroke(palette.panelStroke, lineWidth: 1)
-        )
-        .shadow(color: palette.softShadow, radius: 14, y: 8)
-    }
-
-    private func deadKeysCard(_ deadKeys: [MathDeadKey]) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Dead Keys")
-                .font(.title3.bold())
-
-            ForEach(deadKeys) { item in
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 10) {
-                        Text(item.shortcut)
-                            .font(.headline)
-                        Text(item.display)
-                            .font(.headline)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 4)
-                            .background(
-                                Capsule(style: .continuous)
-                                    .fill(palette.accentSoft)
-                            )
-                    }
-
-                    Text(item.description)
-                        .foregroundStyle(palette.secondaryInk)
-
-                    if item.examples.isEmpty == false {
-                        Text(item.examples)
-                            .font(.footnote)
-                            .foregroundStyle(palette.secondaryInk)
-                    }
-                }
-                .padding(14)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .fill(palette.panelElevated)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .stroke(palette.panelStroke, lineWidth: 1)
-                )
-            }
+          notationPicker
+          sourcePicker
+          identifierInput
         }
-        .padding(20)
-        .background(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(palette.panelTint)
-        )
+      }
+
+      HStack(spacing: 8) {
+        commandButton("Left", systemImage: "arrow.left", command: .move(.left))
+        commandButton("Right", systemImage: "arrow.right", command: .move(.right))
+        commandButton("Up", systemImage: "arrow.up", command: .move(.up))
+        commandButton("Down", systemImage: "arrow.down", command: .move(.down))
+        Divider().frame(height: 24)
+        commandButton(
+          "Select Left", systemImage: "arrow.left.to.line", command: .extendSelection(.left))
+        commandButton(
+          "Select Right", systemImage: "arrow.right.to.line", command: .extendSelection(.right))
+        commandButton("Delete", systemImage: "delete.left", command: .delete(.backward))
+        Button("Clear") {
+          document = MathInputDocument()
+          errorMessage = nil
+        }
+        .buttonStyle(.bordered)
+      }
+      .labelStyle(.iconOnly)
+      .help("Move, select, delete, or reset the structured document")
+    }
+    .labTintedCard(palette: palette)
+  }
+
+  private var notationPicker: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Text("Notation").font(.headline)
+      Picker("Notation", selection: $notationMode) {
+        ForEach(MathNotationMode.allCases) { mode in
+          Text(mode.title).tag(mode)
+        }
+      }
+      .pickerStyle(.segmented)
+      .frame(maxWidth: 320)
+    }
+  }
+
+  private var sourcePicker: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Text("Input provenance").font(.headline)
+      Picker("Input provenance", selection: $inputSource) {
+        Text("Virtual").tag(MathInputSource.virtualKeyboard)
+        Text("Hardware").tag(MathInputSource.hardwareKeyboard)
+        Text("Touch").tag(MathInputSource.touch)
+        Text("Spatial").tag(MathInputSource.spatial)
+        Text("Accessibility").tag(MathInputSource.accessibility)
+      }
+      .pickerStyle(.menu)
+    }
+  }
+
+  private var identifierInput: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Text("Identifier or literal").font(.headline)
+      HStack {
+        TextField("α, X, p, 2…", text: $identifier)
+          .pythonTextInputTraits()
+          .textFieldStyle(.roundedBorder)
+          .onSubmit(insertIdentifier)
+        Button("Insert", action: insertIdentifier)
+          .buttonStyle(.borderedProminent)
+          .disabled(identifier.isEmpty)
+      }
+      .frame(maxWidth: 360)
+    }
+  }
+
+  private var symbolPalette: some View {
+    VStack(alignment: .leading, spacing: 14) {
+      Label("Semantic Symbols", systemImage: "character.cursor.ibeam")
+        .font(.title3.bold())
+
+      TextField("Search symbol, alias, or category", text: $query)
+        .pythonTextInputTraits()
+        .textFieldStyle(.roundedBorder)
+
+      LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
+        ForEach(filteredSymbols) { definition in
+          Button {
+            apply(.insertSymbol(definition.id))
+          } label: {
+            HStack(spacing: 10) {
+              Text(notation(for: definition))
+                .font(.title2.weight(.semibold))
+                .frame(minWidth: 34)
+              VStack(alignment: .leading, spacing: 2) {
+                Text(definition.name)
+                  .font(.subheadline.weight(.semibold))
+                Text(definition.id.rawValue)
+                  .font(.caption2.monospaced())
+                  .foregroundStyle(palette.secondaryInk)
+                  .lineLimit(1)
+              }
+              Spacer(minLength: 0)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+          }
+          .buttonStyle(.plain)
+          .background(palette.keyFill, in: RoundedRectangle(cornerRadius: 16))
+          .overlay(
+            RoundedRectangle(cornerRadius: 16)
+              .stroke(palette.keyBorder, lineWidth: 1)
+          )
+        }
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .labCard(palette: palette, cornerRadius: 24)
+  }
+
+  private var templatePalette: some View {
+    VStack(alignment: .leading, spacing: 14) {
+      Label("Structures", systemImage: "square.stack.3d.up")
+        .font(.title3.bold())
+
+      Text(
+        "With a selection, fractions, powers, indices, and parentheses wrap it as one undoable edit."
+      )
+      .font(.footnote)
+      .foregroundStyle(palette.secondaryInk)
+
+      ForEach(templates.definitions) { definition in
+        Button {
+          applyTemplate(definition)
+        } label: {
+          HStack {
+            Image(systemName: templateIcon(definition.id))
+              .frame(width: 24)
+            VStack(alignment: .leading, spacing: 2) {
+              Text(definition.name)
+                .font(.headline)
+              Text(definition.slotRoles.map(\.rawValue).joined(separator: " · "))
+                .font(.caption)
+                .foregroundStyle(palette.secondaryInk)
+            }
+            Spacer()
+            if document.selection != nil, definition.wrappingSlotIndex != nil {
+              Text("Wrap")
+                .font(.caption.bold())
+                .foregroundStyle(palette.accentStrong)
+            }
+          }
+          .padding(12)
+        }
+        .buttonStyle(.plain)
+        .background(palette.panelElevated, in: RoundedRectangle(cornerRadius: 16))
         .overlay(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .stroke(palette.panelTintStroke, lineWidth: 1)
+          RoundedRectangle(cornerRadius: 16)
+            .stroke(palette.panelStroke, lineWidth: 1)
         )
-        .shadow(color: palette.softShadow, radius: 12, y: 6)
+      }
+
+      Spacer(minLength: 0)
+    }
+    .frame(minWidth: 300, maxWidth: 380, maxHeight: .infinity, alignment: .topLeading)
+    .labTintedCard(palette: palette)
+  }
+
+  private func commandButton(
+    _ title: String,
+    systemImage: String,
+    command: MathInputCommand
+  ) -> some View {
+    Button {
+      apply(command)
+    } label: {
+      Label(title, systemImage: systemImage)
+    }
+    .buttonStyle(.bordered)
+    .help(title)
+  }
+
+  private func insertIdentifier() {
+    let value = identifier.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !value.isEmpty else { return }
+    let isLiteral = value.allSatisfy { $0.isNumber || $0 == "." }
+    apply(isLiteral ? .insertLiteral(value) : .insertIdentifier(value))
+    identifier = ""
+  }
+
+  private func applyTemplate(_ definition: MathTemplateDefinition) {
+    if document.selection != nil, definition.wrappingSlotIndex != nil {
+      apply(.wrapSelection(definition.id))
+    } else {
+      apply(.insertTemplate(definition.id))
+    }
+  }
+
+  private func apply(_ command: MathInputCommand) {
+    do {
+      document = try reducer.applying(
+        MathInputEvent(command: command, source: inputSource),
+        to: document
+      )
+      errorMessage = nil
+    } catch {
+      errorMessage = String(describing: error)
+    }
+  }
+
+  private var renderedDocument: String {
+    render(document.root, at: .root)
+  }
+
+  private func render(_ slot: MathInputSlot, at path: MathInputSlotPath) -> String {
+    let selectionBounds: (lower: Int, upper: Int)? = {
+      guard let selection = document.selection,
+        selection.anchor.slotPath == path,
+        selection.focus.slotPath == path
+      else { return nil }
+      return (
+        min(selection.anchor.offset, selection.focus.offset),
+        max(selection.anchor.offset, selection.focus.offset)
+      )
+    }()
+
+    var parts: [String] = []
+    for boundary in 0...slot.nodes.count {
+      if selectionBounds?.lower == boundary { parts.append("⟦") }
+      if document.cursor.slotPath == path, document.cursor.offset == boundary {
+        parts.append("▏")
+      }
+      if selectionBounds?.upper == boundary { parts.append("⟧") }
+      if boundary < slot.nodes.count {
+        parts.append(render(slot.nodes[boundary], parentPath: path))
+      }
+    }
+    let result = parts.joined(separator: " ")
+    return result.isEmpty ? "□" : result
+  }
+
+  private func render(_ node: MathInputNode, parentPath: MathInputSlotPath) -> String {
+    switch node.content {
+    case .symbol(let id):
+      guard let definition = symbols[id] else { return id.rawValue }
+      return notation(for: definition)
+
+    case .identifier(let value), .literal(let value):
+      return value
+
+    case .template(let template):
+      let renderedSlots = template.slots.enumerated().map { index, slot in
+        render(
+          slot,
+          at: MathInputSlotPath(
+            steps: parentPath.steps + [
+              MathInputPathStep(templateNodeID: node.id, slotIndex: index)
+            ]
+          )
+        )
+      }
+      return render(template.id, slots: renderedSlots)
+    }
+  }
+
+  private func render(_ id: MathTemplateID, slots: [String]) -> String {
+    func slot(_ index: Int) -> String {
+      slots.indices.contains(index) ? slots[index] : "□"
     }
 
-    private func symbols(for layer: MathKeyboardLayer) -> [String] {
-        var ordered: [String] = []
-        var seen: Set<String> = []
-
-        for row in layer.rows {
-            for key in row {
-                guard key.isFixed == false else { continue }
-                guard let output = key.output, output.isEmpty == false else { continue }
-                guard output.count <= 2 else { continue }
-                guard seen.insert(output).inserted else { continue }
-                ordered.append(output)
-            }
-        }
-
-        return ordered
+    switch (id.rawValue, notationMode) {
+    case ("arithmetic.fraction", .latex):
+      return "\\frac{\(slot(0))}{\(slot(1))}"
+    case ("arithmetic.fraction", _):
+      return "(\(slot(0))) / (\(slot(1)))"
+    case ("arithmetic.power", .latex):
+      return "{\(slot(0))}^{\(slot(1))}"
+    case ("arithmetic.power", _):
+      return "\(slot(0)) ^ \(slot(1))"
+    case ("tensor.subscript", .latex):
+      return "{\(slot(0))}_{\(slot(1))}"
+    case ("tensor.subscript", _):
+      return "\(slot(0))_\(slot(1))"
+    case ("tensor.superscript", .latex):
+      return "{\(slot(0))}^{\(slot(1))}"
+    case ("tensor.superscript", _):
+      return "\(slot(0))^\(slot(1))"
+    case ("geometry.pairing", .latex):
+      return "\\langle \(slot(0)), \(slot(1)) \\rangle"
+    case ("geometry.pairing", _):
+      return "⟨\(slot(0)), \(slot(1))⟩"
+    case ("group.parentheses", .latex):
+      return "\\left(\(slot(0))\\right)"
+    case ("group.parentheses", _):
+      return "(\(slot(0)))"
+    default:
+      return "\(id.rawValue)(\(slots.joined(separator: ", ")))"
     }
+  }
 
-    private func keyMatchesQuery(_ key: MathKeyboardKey) -> Bool {
-        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard trimmed.isEmpty == false else {
-            return true
-        }
-
-        let haystack = [
-            key.label,
-            key.defaultLegend,
-            key.shiftLegend,
-            key.output,
-            key.note,
-            key.deadState
-        ]
-        .compactMap { $0?.lowercased() }
-        .joined(separator: " ")
-
-        return haystack.contains(trimmed.lowercased())
+  private func notation(for definition: MathSymbolDefinition) -> String {
+    switch notationMode {
+    case .unicode:
+      definition.notation.unicode
+        ?? definition.notation.ascii
+        ?? definition.id.rawValue
+    case .ascii:
+      definition.notation.ascii
+        ?? definition.notation.unicode
+        ?? definition.id.rawValue
+    case .latex:
+      definition.notation.latex
+        ?? definition.notation.unicode
+        ?? definition.notation.ascii
+        ?? definition.id.rawValue
     }
+  }
+
+  private func templateIcon(_ id: MathTemplateID) -> String {
+    switch id.rawValue {
+    case "arithmetic.fraction": "divide"
+    case "arithmetic.power": "textformat.superscript"
+    case "tensor.subscript": "textformat.subscript"
+    case "tensor.superscript": "textformat.superscript"
+    case "geometry.pairing": "chevron.left.forwardslash.chevron.right"
+    case "group.parentheses": "parentheses"
+    default: "square.dashed"
+    }
+  }
 }
 
-private struct KeyTileView: View {
-    @Environment(\.colorScheme) private var colorScheme
-    let key: MathKeyboardKey
-    let scale: Double
-    let presentationMode: KeyPresentationMode
-    let highlightDeadKeys: Bool
-    let matchesQuery: Bool
+extension View {
+  fileprivate func labCard(palette: LabTheme.Palette, cornerRadius: CGFloat) -> some View {
+    padding(20)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .background(
+        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+          .fill(palette.panel)
+      )
+      .overlay(
+        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+          .stroke(palette.panelStroke, lineWidth: 1)
+      )
+      .shadow(color: palette.softShadow, radius: 14, y: 8)
+  }
 
-    private var palette: LabTheme.Palette {
-        LabTheme.palette(for: colorScheme)
-    }
-
-    var body: some View {
-        Group {
-            if key.isFixed {
-                fixedKey
-            } else {
-                mappedKey
-            }
-        }
-        .opacity(matchesQuery ? 1.0 : 0.28)
-        .animation(.easeInOut(duration: 0.15), value: matchesQuery)
-    }
-
-    private var fixedKey: some View {
-        RoundedRectangle(cornerRadius: 18, style: .continuous)
-            .fill(palette.fixedKeyFill)
-            .overlay(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .stroke(palette.fixedKeyStroke, lineWidth: 1)
-            )
-            .overlay(alignment: .bottomLeading) {
-                Text(key.label ?? "")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(palette.ink)
-                    .padding(12)
-            }
-            .shadow(color: palette.softShadow.opacity(0.7), radius: 6, y: 3)
-            .frame(
-                width: 64 * key.width * scale,
-                height: 72 * scale
-            )
-    }
-
-    private var mappedKey: some View {
-        let deadKeyAccent = highlightDeadKeys && key.isDeadKey
-        let fillColor = deadKeyAccent ? palette.deadKeyFill : palette.keyFill
-        let borderColor = deadKeyAccent ? palette.deadKeyBorder : palette.keyBorder
-
-        return RoundedRectangle(cornerRadius: 18, style: .continuous)
-            .fill(fillColor)
-            .overlay(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .stroke(borderColor, lineWidth: deadKeyAccent ? 1.6 : 1)
-            )
-            .overlay(alignment: .topLeading) {
-                if presentationMode != .symbol {
-                    Text(key.defaultLegend ?? "")
-                        .font(.caption2)
-                        .foregroundStyle(palette.secondaryInk)
-                        .padding(10)
-                }
-            }
-            .overlay(alignment: .topTrailing) {
-                if presentationMode == .stacked {
-                    Text(key.shiftLegend ?? "")
-                        .font(.caption2)
-                        .foregroundStyle(palette.secondaryInk)
-                        .padding(10)
-                }
-            }
-            .overlay {
-                VStack(spacing: 4) {
-                    Text(centerText)
-                        .font(centerFont)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(palette.ink)
-                        .minimumScaleFactor(0.55)
-                    if presentationMode == .physical {
-                        Text(key.shiftLegend ?? "")
-                            .font(.caption2)
-                            .foregroundStyle(palette.secondaryInk)
-                    }
-                }
-                .padding(.horizontal, 8)
-            }
-            .overlay(alignment: .bottomLeading) {
-                if let note = key.note, note.isEmpty == false {
-                    Text(note.uppercased())
-                        .font(.caption2)
-                        .foregroundStyle(deadKeyAccent ? palette.accentStrong : palette.secondaryInk)
-                        .padding(10)
-                }
-            }
-            .shadow(color: palette.softShadow.opacity(0.7), radius: 6, y: 3)
-            .frame(
-                width: 64 * key.width * scale,
-                height: 72 * scale
-            )
-    }
-
-    private var centerText: String {
-        switch presentationMode {
-        case .symbol, .stacked:
-            key.output ?? ""
-        case .physical:
-            key.defaultLegend ?? ""
-        }
-    }
-
-    private var centerFont: Font {
-        let size = CGFloat(scale)
-        switch presentationMode {
-        case .symbol:
-            return Font.system(size: 24 * size, weight: .bold, design: .rounded)
-        case .stacked:
-            return Font.system(size: 22 * size, weight: .bold, design: .rounded)
-        case .physical:
-            return Font.system(size: 17 * size, weight: .bold, design: .rounded)
-        }
-    }
+  fileprivate func labTintedCard(palette: LabTheme.Palette) -> some View {
+    padding(20)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .background(
+        RoundedRectangle(cornerRadius: 24, style: .continuous)
+          .fill(palette.panelTint)
+      )
+      .overlay(
+        RoundedRectangle(cornerRadius: 24, style: .continuous)
+          .stroke(palette.panelTintStroke, lineWidth: 1)
+      )
+      .shadow(color: palette.softShadow, radius: 12, y: 6)
+  }
 }
 
 #Preview {
-    KeyboardLabView()
+  KeyboardLabView()
 }
