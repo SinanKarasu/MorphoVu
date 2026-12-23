@@ -214,6 +214,33 @@ MorphoVu is a five-tab `TabView` (`ContentView.swift`), tinted with
 
 `MorphoWorkbenchState` is an `@Observable` object shared across the Workbench.
 
+### Formula to Solid
+
+The Workbench's Formula panel is the first complete path from a formula to a
+solid. It does not use Dr.Jit or generate code at run time:
+
+```
+formula text
+  → SemanticNode            DiffLangSwiftCore (ANTLR, canonical geometry syntax)
+  → ∂r/∂p, ∂r/∂q            DiffLangSymEngineAdapter (SymEngine, symbolic)
+  → ScalarKernel            DiffLangSwiftCore (flat instruction list, plain Swift)
+  → r ± (h/2) n on a grid   Workbench/FormulaSolid.swift
+  → Solid                   ManifoldKit, Solid(positions:indices:)
+  → MorphoWorkbenchState    the same mesh, curvature and render path as presets
+```
+
+`x^2 - y^2` is a graph over x and y; `[cos(u), sin(u), v]` is a parametric
+surface. The surface is thickened along its exact unit normal. Parameters whose
+ends meet are joined; other edges get walls. Points where the formula or normal
+is undefined, and thicknesses that fold the surface locally, are reported.
+Crossings between distant parts of a surface are not detected.
+
+The symbolic step runs on the main actor because SymEngine's visionOS build is
+not thread safe. Sampling and meshing run in the background.
+
+Tests: build the Debug macOS app into `build/LocalPackages`, then run
+`scripts/run_integration_test.sh FormulaSolidIntegrationTests`.
+
 ### Curvature Visualization
 
 The Workbench requests per-vertex Gaussian and signed mean curvature through

@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		D1FF00000000000000000003 /* DiffLangSwiftCore in Frameworks */ = {isa = PBXBuildFile; productRef = D1FF00000000000000000002 /* DiffLangSwiftCore */; };
+		D1FF00000000000000000005 /* DiffLangSymEngineAdapter in Frameworks */ = {isa = PBXBuildFile; productRef = D1FF00000000000000000004 /* DiffLangSymEngineAdapter */; };
 		D5A110000000000000000003 /* SpatialInputRealityKit in Frameworks */ = {isa = PBXBuildFile; productRef = D5A110000000000000000002 /* SpatialInputRealityKit */; };
 		B10000000000000000000004 /* CPPSymEngine in Frameworks */ = {isa = PBXBuildFile; productRef = B40000000000000000000004 /* CPPSymEngine */; };
 		B30000000000000000000014 /* LispPadCore in Frameworks */ = {isa = PBXBuildFile; productRef = B30000000000000000000013 /* LispPadCore */; };
@@ -36,6 +38,8 @@
 			files = (
 				D5A110000000000000000003 /* SpatialInputRealityKit in Frameworks */,
 				C10000000000000000000001 /* MathInputCore in Frameworks */,
+				D1FF00000000000000000003 /* DiffLangSwiftCore in Frameworks */,
+				D1FF00000000000000000005 /* DiffLangSymEngineAdapter in Frameworks */,
 				F7FD143E2FEDC1F6002F7E48 /* ManifoldKit in Frameworks */,
 				B10000000000000000000004 /* CPPSymEngine in Frameworks */,
 				F7FD14412FEDC217002F7E48 /* TektonParsers in Frameworks */,
@@ -87,6 +91,8 @@
 			packageProductDependencies = (
 				D5A110000000000000000002 /* SpatialInputRealityKit */,
 				C10000000000000000000003 /* MathInputCore */,
+				D1FF00000000000000000002 /* DiffLangSwiftCore */,
+				D1FF00000000000000000004 /* DiffLangSymEngineAdapter */,
 				B40000000000000000000004 /* CPPSymEngine */,
 				B30000000000000000000013 /* LispPadCore */,
 				F795E8082FEB70CA00D972D7 /* DrJitKit */,
@@ -125,6 +131,7 @@
 			packageReferences = (
 				D5A110000000000000000001 /* SpatialInput */,
 				C10000000000000000000002 /* XCLocalSwiftPackageReference "../../Packages/MathInputCore" */,
+				D1FF00000000000000000001 /* XCLocalSwiftPackageReference "../../Projects/DiffLangSwift" */,
 				B30000000000000000000004 /* XCLocalSwiftPackageReference "CPPSymEngine" */,
 				F7FD143C2FEDC1F6002F7E48 /* XCLocalSwiftPackageReference "../../Packages/ManifoldCore" */,
 				F7FD143F2FEDC217002F7E48 /* XCLocalSwiftPackageReference "TektonParsers" */,
@@ -426,6 +433,10 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
+		D1FF00000000000000000001 /* XCLocalSwiftPackageReference "../../Projects/DiffLangSwift" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Projects/DiffLangSwift;
+		};
 		D5A110000000000000000001 /* SpatialInput */ = {isa = XCLocalSwiftPackageReference; relativePath = ../../Packages/SpatialInput; };
 
 		C10000000000000000000002 /* XCLocalSwiftPackageReference "../../Packages/MathInputCore" */ = {
@@ -461,6 +472,16 @@
 
 
 /* Begin XCSwiftPackageProductDependency section */
+		D1FF00000000000000000002 /* DiffLangSwiftCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D1FF00000000000000000001 /* XCLocalSwiftPackageReference "../../Projects/DiffLangSwift" */;
+			productName = DiffLangSwiftCore;
+		};
+		D1FF00000000000000000004 /* DiffLangSymEngineAdapter */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D1FF00000000000000000001 /* XCLocalSwiftPackageReference "../../Projects/DiffLangSwift" */;
+			productName = DiffLangSymEngineAdapter;
+		};
 		D5A110000000000000000002 /* SpatialInputRealityKit */ = {isa = XCSwiftPackageProductDependency; package = D5A110000000000000000001 /* SpatialInput */; productName = SpatialInputRealityKit; };
 		B30000000000000000000013 /* LispPadCore */ = {
 			isa = XCSwiftPackageProductDependency;

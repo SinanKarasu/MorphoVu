@@ -236,9 +236,16 @@ final class MorphoWorkbenchState {
 
     var selectedPreset: MorphoPreset = .sphere {
         didSet {
+            requestedFormula = nil
             rebuildShape()
         }
     }
+
+    /// The formula last asked for, or nil while a preset is selected.
+    private(set) var requestedFormula: FormulaSolidInput?
+    /// The formula `solid` was built from, or nil if it came from a preset. It
+    /// differs from `requestedFormula` during a build and after a failed one.
+    private(set) var builtFormula: FormulaSolidInput?
 
     var meshResolution: MorphoMeshResolution = .high {
         didSet {
@@ -266,9 +273,20 @@ final class MorphoWorkbenchState {
         rebuildShape()
     }
 
+    /// Describes the shape on screen.
+    var shape: MorphoPresetPayload {
+        builtFormula.map(MorphoPresetPayload.init) ?? MorphoPresetPayload(selectedPreset)
+    }
+
+    func build(_ formula: FormulaSolidInput) {
+        requestedFormula = formula
+        rebuildShape()
+    }
+
     var geometryEnvelope: MorphoGeometryEnvelope {
         MorphoGeometryEnvelope(
-            preset: selectedPreset,
+            preset: shape,
+            formula: builtFormula.map(MorphoFormulaPayload.init),
             meshRevision: buildRevision,
             vertexCount: solid.vertexCount,
             triangleCount: solid.triangleCount,
@@ -296,19 +314,41 @@ final class MorphoWorkbenchState {
 
         let preset = selectedPreset
         let resolution = meshResolution
+        let formula = requestedFormula
+        let makeSolid: @Sendable () throws -> Solid
+        do {
+            if let formula {
+                let formulaSolid = try FormulaSolid(formula)
+                makeSolid = { try formulaSolid.makeSolid(segments: resolution.segments(from: 96)) }
+            } else {
+                makeSolid = { preset.makeSolid(resolution: resolution) }
+            }
+        } catch {
+            fail(error)
+            return
+        }
         let refinementDivisions = curvatureRefinement.divisions
         Task { [weak self] in
-            let result = await Task.detached(priority: .userInitiated) {
-                let solid = preset.makeSolid(resolution: resolution)
+            let outcome = await Task.detached(priority: .userInitiated) { () -> Result<(Solid, MeshData?, MeshCurvatureField?), any Error> in
+                let solid: Solid
+                do { solid = try makeSolid() } catch { return .failure(error) }
                 let mesh = solid.meshData(
                     includingCurvature: true,
                     curvatureRefinement: refinementDivisions
                 )
                 let curvature = mesh.flatMap(MeshCurvatureField.init)
-                return (solid, mesh, curvature)
+                return .success((solid, mesh, curvature))
             }.value
 
             guard let self, self.buildRequest == request else { return }
+            let result: (Solid, MeshData?, MeshCurvatureField?)
+            switch outcome {
+            case .success(let built): result = built
+            case .failure(let error):
+                fail(error)
+                return
+            }
+            builtFormula = formula
             solid = result.0
             meshData = result.1
             curvatureField = result.2
@@ -316,8 +356,14 @@ final class MorphoWorkbenchState {
             isBuilding = false
 
             if result.1 == nil {
-                lastError = "Mesh extraction returned no data for \(preset.title)."
+                lastError = "Mesh extraction returned no data for \(shape.title)."
             }
         }
+    }
+
+    /// Keeps the previous solid on screen and reports why the new one failed.
+    private func fail(_ error: any Error) {
+        lastError = error.localizedDescription
+        isBuilding = false
     }
 }

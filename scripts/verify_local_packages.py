@@ -9,18 +9,19 @@ workspace = repo.parents[1]
 project = repo / 'MorphoVu.xcodeproj/project.pbxproj'
 objects = json.loads(subprocess.check_output(['plutil', '-convert', 'json', '-o', '-', str(project)]))['objects']
 expected = {'SpatialInput', 'MathInputCore', 'ManifoldCore', 'CPPSymEngine',
-            'DrJitCore', 'LispPadCore', 'KelvinCAS', 'TektonParsers'}
+            'DrJitCore', 'LispPadCore', 'KelvinCAS', 'TektonParsers', 'DiffLangSwift'}
 local = set()
 for obj in objects.values():
     if obj.get('isa') == 'XCRemoteSwiftPackageReference':
         raise SystemExit('Unexpected remote app package: ' + obj['repositoryURL'])
     if obj.get('isa') == 'XCLocalSwiftPackageReference':
         path = (repo / obj['relativePath']).resolve()
-        assert path.parent == workspace / 'Packages', path
+        parent = 'Projects' if path.name == 'DiffLangSwift' else 'Packages'
+        assert path.parent == workspace / parent, path
         assert (path / 'Package.swift').is_file(), path
         local.add(path.name)
 assert local == expected, (local, expected)
 for package, dependency in [('LispPadCore', 'swift-lispkit'), ('swift-lispkit', 'swift-markdownkit')]:
     manifest = (workspace / 'Packages' / package / 'Package.swift').read_text()
     assert f'.package(path: "../{dependency}")' in manifest, (package, dependency)
-print('Verified 8 local app packages and the local LispKit → MarkdownKit chain.')
+print('Verified 9 local app packages and the local LispKit → MarkdownKit chain.')

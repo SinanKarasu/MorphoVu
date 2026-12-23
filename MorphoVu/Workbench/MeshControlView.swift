@@ -62,7 +62,7 @@ private struct MeshControlView: View {
                 .font(.caption2)
                 .foregroundStyle(.secondary)
 
-            if state.selectedPreset == .cube {
+            if state.requestedFormula == nil, state.selectedPreset == .cube {
                 Label("Cube source topology is fixed; the setting is retained for other shapes.", systemImage: "info.circle")
                     .font(.caption2)
                     .foregroundStyle(.secondary)

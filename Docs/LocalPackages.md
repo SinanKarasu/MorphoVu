@@ -4,6 +4,8 @@ MorphoVu's eight direct Swift package references now resolve to sibling checkout
 
 `SpatialInput`, `MathInputCore`, `ManifoldCore`, `CPPSymEngine`, `DrJitCore`, `LispPadCore`, `KelvinCAS`, and `TektonParsers`.
 
+`DiffLangSwift` is a ninth, under `/Volumes/GitHubDeveloper/Projects`; the formula-to-solid path uses its `DiffLangSwiftCore` and `DiffLangSymEngineAdapter` products.
+
 The existing package reference UUIDs and product bindings were retained. CPPSymEngine, DrJitCore, LispPadCore, KelvinCAS and TektonParsers were switched from remote Git references to local paths. Unrelated work in the project and app source was preserved.
 
 LispPadCore also references local `../swift-lispkit`; that checkout references local `../swift-markdownkit`. The existing local LispKit source expected newer MarkdownKit renderer/configuration APIs than the app's old resolved remote revision supplied. A canonical MarkdownKit checkout was added at `Packages/swift-markdownkit`, upstream revision `1fdcb40c5c49c643b4224937d90978c2ce21aa8c`, and the native macOS build passed with it. Other third-party dependencies continue to resolve normally from their upstream packages.

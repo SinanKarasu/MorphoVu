@@ -50,6 +50,7 @@ struct MorphoWorkbenchRootView: View {
             VStack(alignment: .leading, spacing: 18) {
                 headerCard
                 sceneLaunchPanel
+                formulaPanel
                 presetPanel
                 statsPanel
                 structurePanel
@@ -86,8 +87,15 @@ struct MorphoWorkbenchRootView: View {
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 18) {
             headerCard
+            formulaPanel
             presetPanel
         }
+    }
+
+    private var formulaPanel: some View {
+        FormulaPanel(state: state)
+            .padding(20)
+            .background(panelTintBackground)
     }
 
     private var presetPanel: some View {
@@ -127,7 +135,7 @@ struct MorphoWorkbenchRootView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("\(state.selectedPreset.title) Scene")
+                    Text("\(state.shape.title) Scene")
                         .font(.title3.bold())
                     Text("Drag to orbit and use the mouse wheel to zoom.")
                         .font(.subheadline)
@@ -185,7 +193,7 @@ struct MorphoWorkbenchRootView: View {
             Text("Mesh Stats")
                 .font(.title3.bold())
 
-            statRow("Preset", value: state.selectedPreset.title)
+            statRow("Shape", value: state.shape.title)
             statRow("Source Vertices", value: "\(state.solid.vertexCount)")
             statRow("Source Triangles", value: "\(state.solid.triangleCount)")
             statRow("Analyzed Vertices", value: countText(state.meshData?.vertexCount))
@@ -246,7 +254,7 @@ struct MorphoWorkbenchRootView: View {
 
     private var selectedPresetBinding: Binding<MorphoPreset?> {
         Binding(
-            get: { state.selectedPreset },
+            get: { state.requestedFormula == nil ? state.selectedPreset : nil },
             set: { newValue in
                 if let newValue {
                     state.selectedPreset = newValue
@@ -298,7 +306,7 @@ struct MorphoSceneWindowView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text(state.selectedPreset.title)
+                Text(state.shape.title)
                     .font(.headline)
                 Spacer()
                 Text("\(state.solid.triangleCount) tris")
