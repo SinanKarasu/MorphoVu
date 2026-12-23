@@ -4,12 +4,17 @@ import RealityKit
 import SwiftUI
 import ManifoldKit
 import simd
+import SpatialInputRealityKit
+import SpatialInput
 
 struct MorphoSceneRenderView: View {
     let state: MorphoWorkbenchState
     var showsProgress: Bool = true
     @Environment(\.colorScheme) private var colorScheme
 
+    @State private var probe = SpatialProbeController()
+    @State private var nativeManipulation = false
+    @GestureState private var orbitActive = false
     @State private var yaw: Float = 0.35
     @State private var pitch: Float = 0.28
     @State private var distance: Float = 4.1
@@ -26,6 +31,7 @@ struct MorphoSceneRenderView: View {
             content.camera = .virtual
 #endif
             setupScene(content: content)
+            await probe.start(in: sceneController.pivotEntity, content: content)
         } update: { _ in
             syncMesh()
             syncCamera()
@@ -40,7 +46,17 @@ struct MorphoSceneRenderView: View {
         .onChange(of: state.curvaturePreferences.revision) { _, _ in
             syncMesh()
         }
-        .gesture(orbitGesture)
+        .gesture(orbitGesture, including: nativeManipulation ? .none : .all)
+        .onChange(of: orbitActive) { _, active in if !active { dragStartOrbit = nil } }
+        .onDisappear { probe.stop() }
+        .onChange(of: nativeManipulation) { _, enabled in probe.setManipulationEnabled(enabled) }
+#if os(visionOS)
+        .overlay(alignment: .topLeading) {
+            Toggle("Grab model", isOn: $nativeManipulation)
+                .toggleStyle(.button).padding()
+        }
+#endif
+        .overlay(alignment: .bottomLeading) { SpatialProbeReadout(probe).padding() }
 #if os(macOS)
         .onScrollWheel { event in
             adjustDistance(by: Float(event.deltaY) * 0.08)
@@ -71,6 +87,7 @@ struct MorphoSceneRenderView: View {
 
     private var orbitGesture: some Gesture {
         DragGesture(minimumDistance: 2)
+            .updating($orbitActive) { _, active, _ in active = true }
             .onChanged { value in
                 if dragStartOrbit == nil {
                     dragStartOrbit = OrbitState(yaw: yaw, pitch: pitch)
@@ -142,6 +159,9 @@ struct MorphoSceneRenderView: View {
             materials: [material]
         )
 
+        probe.surface = .init(positions: mesh.positions, indices: mesh.indices)
+        probe.model = sceneController.modelEntity
+        probe.setManipulationEnabled(nativeManipulation)
         sceneController.renderedRevision = state.buildRevision
         sceneController.renderedCurvatureRevision = curvatureRevision
     }

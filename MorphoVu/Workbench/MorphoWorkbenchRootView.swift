@@ -136,6 +136,7 @@ struct MorphoWorkbenchRootView: View {
 
                 Spacer()
 
+                MeshControlButton(state: state)
                 CurvatureControlButton(preferences: state.curvaturePreferences)
                 buildStatusBadge
             }
@@ -156,7 +157,10 @@ struct MorphoWorkbenchRootView: View {
                 .foregroundStyle(palette.secondaryInk)
 
 #if os(visionOS)
-            CurvatureControlButton(preferences: state.curvaturePreferences)
+            HStack {
+                MeshControlButton(state: state)
+                CurvatureControlButton(preferences: state.curvaturePreferences)
+            }
 
             Button {
                 openWindow(id: MorphoSceneWindowID.scene3D)
@@ -182,8 +186,10 @@ struct MorphoWorkbenchRootView: View {
                 .font(.title3.bold())
 
             statRow("Preset", value: state.selectedPreset.title)
-            statRow("Vertices", value: "\(state.solid.vertexCount)")
-            statRow("Triangles", value: "\(state.solid.triangleCount)")
+            statRow("Source Vertices", value: "\(state.solid.vertexCount)")
+            statRow("Source Triangles", value: "\(state.solid.triangleCount)")
+            statRow("Analyzed Vertices", value: countText(state.meshData?.vertexCount))
+            statRow("Analyzed Triangles", value: countText(state.meshData?.triangleCount))
             statRow("Volume", value: String(format: "%.4f", state.solid.volume))
             statRow("Surface", value: String(format: "%.4f", state.solid.surfaceArea))
             statRow("Valid", value: state.solid.isValid ? "Yes" : "No")
@@ -258,6 +264,10 @@ struct MorphoWorkbenchRootView: View {
                 .font(.system(.callout, design: .monospaced))
                 .foregroundStyle(palette.ink)
         }
+    }
+
+    private func countText(_ value: Int?) -> String {
+        value.map(String.init) ?? "—"
     }
 
     private var panelBackground: some View {

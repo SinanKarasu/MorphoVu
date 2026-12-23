@@ -19,6 +19,84 @@ enum MorphoPresetGroup: String, CaseIterable, Identifiable, Codable, Sendable {
     }
 }
 
+enum MorphoMeshResolution: String, CaseIterable, Identifiable, Sendable {
+    case low
+    case medium
+    case high
+    case ultra
+
+    nonisolated var id: String { rawValue }
+
+    nonisolated var title: String {
+        rawValue.capitalized
+    }
+
+    nonisolated var summary: String {
+        switch self {
+        case .low:
+            return "Fast iteration with visibly coarse tessellation."
+        case .medium:
+            return "Balanced source geometry for interactive exploration."
+        case .high:
+            return "The original MorphoVu source resolution."
+        case .ultra:
+            return "Dense source geometry for close inspection."
+        }
+    }
+
+    nonisolated func segments(from baseline: Int, minimum: Int = 8) -> Int {
+        let scale: Double
+        switch self {
+        case .low:
+            scale = 0.375
+        case .medium:
+            scale = 0.625
+        case .high:
+            scale = 1
+        case .ultra:
+            scale = 1.5
+        }
+        return max(minimum, Int((Double(baseline) * scale).rounded()))
+    }
+}
+
+enum CurvatureRefinementLevel: Int, CaseIterable, Identifiable, Sendable {
+    case off = 1
+    case cautious = 2
+    case preemptive = 3
+    case anticipatory = 4
+
+    nonisolated var id: Int { rawValue }
+
+    nonisolated var title: String {
+        switch self {
+        case .off:
+            return "Off"
+        case .cautious:
+            return "Cautious"
+        case .preemptive:
+            return "Preemptive"
+        case .anticipatory:
+            return "Anticipatory"
+        }
+    }
+
+    nonisolated var detail: String {
+        switch self {
+        case .off:
+            return "Analyze the source mesh as-is."
+        case .cautious:
+            return "2× subdivision before curvature analysis."
+        case .preemptive:
+            return "3× subdivision; the original MorphoVu behavior."
+        case .anticipatory:
+            return "4× subdivision for the most detailed analysis."
+        }
+    }
+
+    nonisolated var divisions: Int { rawValue }
+}
+
 enum MorphoPreset: String, CaseIterable, Identifiable, Codable, Sendable {
     case sphere
     case cube
@@ -103,24 +181,50 @@ enum MorphoPreset: String, CaseIterable, Identifiable, Codable, Sendable {
         }
     }
 
-    nonisolated func makeSolid() -> Solid {
+    nonisolated func makeSolid(resolution: MorphoMeshResolution = .high) -> Solid {
         switch self {
         case .sphere:
-            return .sphere(radius: 1.0, segments: 64)
+            return .sphere(radius: 1.0, segments: resolution.segments(from: 64))
         case .cube:
             return .cube(size: SIMD3(1.4, 1.4, 1.4))
         case .cylinder:
-            return .cylinder(height: 1.7, radius: 0.72, segments: 64)
+            return .cylinder(
+                height: 1.7,
+                radius: 0.72,
+                segments: resolution.segments(from: 64)
+            )
         case .cone:
-            return .cone(height: 1.7, radius: 0.82, segments: 64)
+            return .cone(
+                height: 1.7,
+                radius: 0.82,
+                segments: resolution.segments(from: 64)
+            )
         case .torus:
-            return .torus(majorRadius: 1.0, minorRadius: 0.32, toroidalSegments: 72, poloidalSegments: 24)
+            return .torus(
+                majorRadius: 1.0,
+                minorRadius: 0.32,
+                toroidalSegments: resolution.segments(from: 72),
+                poloidalSegments: resolution.segments(from: 24)
+            )
         case .sphereMinusCube:
-            return .sphereWithCube
+            let sphere = Solid.sphere(
+                radius: 1.0,
+                segments: resolution.segments(from: 64)
+            )
+            return sphere - Solid.cube(size: SIMD3(0.8, 0.8, 0.8))
         case .twinSpheres:
-            return .twinSpheres
+            let segments = resolution.segments(from: 32)
+            let left = Solid.sphere(radius: 0.8, segments: segments)
+                .translated(by: SIMD3(-0.5, 0, 0))
+            let right = Solid.sphere(radius: 0.8, segments: segments)
+                .translated(by: SIMD3(0.5, 0, 0))
+            return left + right
         case .sphereCubeIntersection:
-            return .sphereCubeIntersection
+            let sphere = Solid.sphere(
+                radius: 1.2,
+                segments: resolution.segments(from: 32)
+            )
+            return sphere ^ Solid.cube(size: SIMD3(1.4, 1.4, 1.4))
         }
     }
 }
@@ -132,6 +236,20 @@ final class MorphoWorkbenchState {
 
     var selectedPreset: MorphoPreset = .sphere {
         didSet {
+            rebuildShape()
+        }
+    }
+
+    var meshResolution: MorphoMeshResolution = .high {
+        didSet {
+            guard meshResolution != oldValue else { return }
+            rebuildShape()
+        }
+    }
+
+    var curvatureRefinement: CurvatureRefinementLevel = .preemptive {
+        didSet {
+            guard curvatureRefinement != oldValue else { return }
             rebuildShape()
         }
     }
@@ -177,12 +295,14 @@ final class MorphoWorkbenchState {
         lastError = nil
 
         let preset = selectedPreset
+        let resolution = meshResolution
+        let refinementDivisions = curvatureRefinement.divisions
         Task { [weak self] in
             let result = await Task.detached(priority: .userInitiated) {
-                let solid = preset.makeSolid()
+                let solid = preset.makeSolid(resolution: resolution)
                 let mesh = solid.meshData(
                     includingCurvature: true,
-                    curvatureRefinement: 3
+                    curvatureRefinement: refinementDivisions
                 )
                 let curvature = mesh.flatMap(MeshCurvatureField.init)
                 return (solid, mesh, curvature)

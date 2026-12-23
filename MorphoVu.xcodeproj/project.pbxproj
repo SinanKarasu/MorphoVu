@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		D5A110000000000000000003 /* SpatialInputRealityKit in Frameworks */ = {isa = PBXBuildFile; productRef = D5A110000000000000000002 /* SpatialInputRealityKit */; };
 		B10000000000000000000004 /* CPPSymEngine in Frameworks */ = {isa = PBXBuildFile; productRef = B40000000000000000000004 /* CPPSymEngine */; };
 		B30000000000000000000014 /* LispPadCore in Frameworks */ = {isa = PBXBuildFile; productRef = B30000000000000000000013 /* LispPadCore */; };
 		B30000000000000000000016 /* KelvinGUI in Frameworks */ = {isa = PBXBuildFile; productRef = B30000000000000000000015 /* KelvinGUI */; };
@@ -33,6 +34,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D5A110000000000000000003 /* SpatialInputRealityKit in Frameworks */,
 				C10000000000000000000001 /* MathInputCore in Frameworks */,
 				F7FD143E2FEDC1F6002F7E48 /* ManifoldKit in Frameworks */,
 				B10000000000000000000004 /* CPPSymEngine in Frameworks */,
@@ -72,7 +74,7 @@
 				F71EBAA22F7B181200FDC9C2 /* Sources */,
 				F71EBAA32F7B181200FDC9C2 /* Frameworks */,
 				F71EBAA42F7B181200FDC9C2 /* Resources */,
-				B50000000000000000000001 /* Sync PyDE Python Support */,
+				B50000000000000000000001 /* Sync Python Runtime Resources */,
 			);
 			buildRules = (
 			);
@@ -83,6 +85,7 @@
 			);
 			name = MorphoVu;
 			packageProductDependencies = (
+				D5A110000000000000000002 /* SpatialInputRealityKit */,
 				C10000000000000000000003 /* MathInputCore */,
 				B40000000000000000000004 /* CPPSymEngine */,
 				B30000000000000000000013 /* LispPadCore */,
@@ -120,13 +123,14 @@
 			mainGroup = F71EBA9D2F7B181100FDC9C2;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				D5A110000000000000000001 /* SpatialInput */,
 				C10000000000000000000002 /* XCLocalSwiftPackageReference "../../Packages/MathInputCore" */,
-				B30000000000000000000004 /* XCRemoteSwiftPackageReference "CPPSymEngine" */,
-				F7FD143C2FEDC1F6002F7E48 /* XCLocalSwiftPackageReference "ManifoldCore" */,
-				F7FD143F2FEDC217002F7E48 /* XCRemoteSwiftPackageReference "TektonParsers" */,
-				B30000000000000000000011 /* XCRemoteSwiftPackageReference "DrJitCore" */,
-				B30000000000000000000012 /* XCRemoteSwiftPackageReference "LispPadCore" */,
-				B30000000000000000000017 /* XCRemoteSwiftPackageReference "KelvinCAS" */,
+				B30000000000000000000004 /* XCLocalSwiftPackageReference "CPPSymEngine" */,
+				F7FD143C2FEDC1F6002F7E48 /* XCLocalSwiftPackageReference "../../Packages/ManifoldCore" */,
+				F7FD143F2FEDC217002F7E48 /* XCLocalSwiftPackageReference "TektonParsers" */,
+				B30000000000000000000011 /* XCLocalSwiftPackageReference "DrJitCore" */,
+				B30000000000000000000012 /* XCLocalSwiftPackageReference "LispPadCore" */,
+				B30000000000000000000017 /* XCLocalSwiftPackageReference "KelvinCAS" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = F71EBAA72F7B181200FDC9C2 /* Products */;
@@ -313,6 +317,8 @@
 				"ENABLE_USER_SELECTED_FILES[sdk=macosx*]" = NO;
 				"EXCLUDED_ARCHS[sdk=xrsimulator*]" = x86_64;
 				GENERATE_INFOPLIST_FILE = YES;
+				"INFOPLIST_KEY_NSAccessoryTrackingUsageDescription[sdk=xros*]" = "Track a spatial stylus to select points on mathematical surfaces.";
+				"INFOPLIST_KEY_NSAccessoryTrackingUsageDescription[sdk=xrsimulator*]" = "Track a spatial stylus to select points on mathematical surfaces.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -361,6 +367,8 @@
 				ENABLE_USER_SELECTED_FILES = readonly;
 				"EXCLUDED_ARCHS[sdk=xrsimulator*]" = x86_64;
 				GENERATE_INFOPLIST_FILE = YES;
+				"INFOPLIST_KEY_NSAccessoryTrackingUsageDescription[sdk=xros*]" = "Track a spatial stylus to select points on mathematical surfaces.";
+				"INFOPLIST_KEY_NSAccessoryTrackingUsageDescription[sdk=xrsimulator*]" = "Track a spatial stylus to select points on mathematical surfaces.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -418,73 +426,55 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
+		D5A110000000000000000001 /* SpatialInput */ = {isa = XCLocalSwiftPackageReference; relativePath = ../../Packages/SpatialInput; };
+
 		C10000000000000000000002 /* XCLocalSwiftPackageReference "../../Packages/MathInputCore" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../../Packages/MathInputCore;
 		};
-		F7FD143C2FEDC1F6002F7E48 /* XCLocalSwiftPackageReference "ManifoldCore" */ = {
+		F7FD143C2FEDC1F6002F7E48 /* XCLocalSwiftPackageReference "../../Packages/ManifoldCore" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../../Packages/ManifoldCore;
 		};
+		B30000000000000000000004 /* XCLocalSwiftPackageReference "CPPSymEngine" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Packages/CPPSymEngine;
+		};
+		B30000000000000000000011 /* XCLocalSwiftPackageReference "DrJitCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Packages/DrJitCore;
+		};
+		B30000000000000000000012 /* XCLocalSwiftPackageReference "LispPadCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Packages/LispPadCore;
+		};
+		B30000000000000000000017 /* XCLocalSwiftPackageReference "KelvinCAS" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Packages/KelvinCAS;
+		};
+		F7FD143F2FEDC217002F7E48 /* XCLocalSwiftPackageReference "TektonParsers" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Packages/TektonParsers;
+		};
 /* End XCLocalSwiftPackageReference section */
 
-/* Begin XCRemoteSwiftPackageReference section */
-		B30000000000000000000004 /* XCRemoteSwiftPackageReference "CPPSymEngine" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/SinanKarasu/CPPSymEngine.git";
-			requirement = {
-				branch = main;
-				kind = branch;
-			};
-		};
-		B30000000000000000000011 /* XCRemoteSwiftPackageReference "DrJitCore" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/SinanKarasu/DrJitCore.git";
-			requirement = {
-				branch = main;
-				kind = branch;
-			};
-		};
-		B30000000000000000000012 /* XCRemoteSwiftPackageReference "LispPadCore" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/SinanKarasu/LispPadCore.git";
-			requirement = {
-				branch = main;
-				kind = branch;
-			};
-		};
-		B30000000000000000000017 /* XCRemoteSwiftPackageReference "KelvinCAS" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/SinanKarasu/KelvinCAS.git";
-			requirement = {
-				branch = main;
-				kind = branch;
-			};
-		};
-		F7FD143F2FEDC217002F7E48 /* XCRemoteSwiftPackageReference "TektonParsers" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/SinanKarasu/TektonParsers.git";
-			requirement = {
-				branch = main;
-				kind = branch;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
+
 
 /* Begin XCSwiftPackageProductDependency section */
+		D5A110000000000000000002 /* SpatialInputRealityKit */ = {isa = XCSwiftPackageProductDependency; package = D5A110000000000000000001 /* SpatialInput */; productName = SpatialInputRealityKit; };
 		B30000000000000000000013 /* LispPadCore */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = B30000000000000000000012 /* XCRemoteSwiftPackageReference "LispPadCore" */;
+			package = B30000000000000000000012 /* XCLocalSwiftPackageReference "LispPadCore" */;
 			productName = LispPadCore;
 		};
 		B30000000000000000000015 /* KelvinGUI */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = B30000000000000000000017 /* XCRemoteSwiftPackageReference "KelvinCAS" */;
+			package = B30000000000000000000017 /* XCLocalSwiftPackageReference "KelvinCAS" */;
 			productName = KelvinGUI;
 		};
 		B40000000000000000000004 /* CPPSymEngine */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = B30000000000000000000004 /* XCRemoteSwiftPackageReference "CPPSymEngine" */;
+			package = B30000000000000000000004 /* XCLocalSwiftPackageReference "CPPSymEngine" */;
 			productName = CPPSymEngine;
 		};
 		C10000000000000000000003 /* MathInputCore */ = {
@@ -494,17 +484,17 @@
 		};
 		F795E8082FEB70CA00D972D7 /* DrJitKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = B30000000000000000000011 /* XCRemoteSwiftPackageReference "DrJitCore" */;
+			package = B30000000000000000000011 /* XCLocalSwiftPackageReference "DrJitCore" */;
 			productName = DrJitKit;
 		};
 		F7FD143D2FEDC1F6002F7E48 /* ManifoldKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = F7FD143C2FEDC1F6002F7E48 /* XCLocalSwiftPackageReference "ManifoldCore" */;
+			package = F7FD143C2FEDC1F6002F7E48 /* XCLocalSwiftPackageReference "../../Packages/ManifoldCore" */;
 			productName = ManifoldKit;
 		};
 		F7FD14402FEDC217002F7E48 /* TektonParsers */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = F7FD143F2FEDC217002F7E48 /* XCRemoteSwiftPackageReference "TektonParsers" */;
+			package = F7FD143F2FEDC217002F7E48 /* XCLocalSwiftPackageReference "TektonParsers" */;
 			productName = TektonParsers;
 		};
 /* End XCSwiftPackageProductDependency section */

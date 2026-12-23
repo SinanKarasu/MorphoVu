@@ -24,7 +24,42 @@ struct WorkbenchStateRaceTests {
         try? await Task.sleep(for: .milliseconds(500))
         requireCube(state)
 
-        print("Workbench preset race tests passed")
+        state.selectedPreset = .sphere
+        state.meshResolution = .low
+        state.curvatureRefinement = .off
+        await waitForBuild(state, description: "low-resolution source mesh")
+
+        let lowSourceVertices = state.solid.vertexCount
+        require(
+            state.meshData?.vertexCount == lowSourceVertices,
+            "refinement-off analysis must preserve the source vertex count"
+        )
+
+        state.meshResolution = .high
+        state.curvatureRefinement = .anticipatory
+        await waitForBuild(state, description: "anticipatory high-resolution mesh")
+
+        require(
+            state.solid.vertexCount > lowSourceVertices,
+            "higher source resolution must produce more vertices"
+        )
+        require(
+            (state.meshData?.vertexCount ?? 0) > state.solid.vertexCount,
+            "anticipatory refinement must increase the analyzed vertex count"
+        )
+
+        print("Workbench preset race and mesh control tests passed")
+    }
+
+    private static func waitForBuild(
+        _ state: MorphoWorkbenchState,
+        description: String
+    ) async {
+        let deadline = ContinuousClock.now + .seconds(5)
+        while state.isBuilding && ContinuousClock.now < deadline {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        require(!state.isBuilding, "\(description) build timed out")
     }
 
     private static func requireCube(_ state: MorphoWorkbenchState) {

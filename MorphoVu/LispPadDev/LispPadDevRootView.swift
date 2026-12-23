@@ -849,9 +849,9 @@ private enum SCMUtilsSupport {
     )
     private static let workspaceProbeScript = preferredExistingPath(
         [
-            "/Volumes/GitHubDeveloper/Projects/MorphoVu/scripts/scmutils_compat_probe.py"
+            "/Volumes/GitHubDeveloper/ProjectsGitHub/MorphoVu/scripts/scmutils_compat_probe.py"
         ],
-        fallback: "/Volumes/GitHubDeveloper/Projects/MorphoVu/scripts/scmutils_compat_probe.py"
+        fallback: "/Volumes/GitHubDeveloper/ProjectsGitHub/MorphoVu/scripts/scmutils_compat_probe.py"
     )
     private static let workspaceBootstrap = workspaceBundleRoot + "/Bootstrap/scmutils_lispkit_bootstrap.scm"
 
