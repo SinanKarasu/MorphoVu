@@ -6,6 +6,7 @@ import Foundation
 struct WorkbenchStateRaceTests {
     static func main() async {
         let state = MorphoWorkbenchState()
+        require(state.curvatureRefinement == .off, "refinement must stay off until it preserves curvature")
 
         // Deliberately start a relatively expensive build before the final,
         // cheap selection. A stale result must never replace the cube.

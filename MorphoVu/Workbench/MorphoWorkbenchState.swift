@@ -254,7 +254,10 @@ final class MorphoWorkbenchState {
         }
     }
 
-    var curvatureRefinement: CurvatureRefinementLevel = .preemptive {
+    // TODO: Restore `.preemptive` once ManifoldCore interpolates curvature across
+    // refined points. Refinement currently reports zero curvature inside flat
+    // triangles and spikes at their corners. See Docs/CurvatureColoring.md.
+    var curvatureRefinement: CurvatureRefinementLevel = .off {
         didSet {
             guard curvatureRefinement != oldValue else { return }
             rebuildShape()

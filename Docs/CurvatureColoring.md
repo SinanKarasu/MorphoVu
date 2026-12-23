@@ -1,6 +1,6 @@
 # Curvature coloring artifacts
 
-Status: open, to be revisited. Written 2026-12-23. Nothing here is implemented yet.
+Status: open, to be revisited. Written 2026-12-23. Only the workaround is in place.
 
 ## Question
 
@@ -17,11 +17,11 @@ Gaussian curvature reported by `Solid.meshData(includingCurvature:curvatureRefin
 | Shape | Refinement | ManifoldCore | Min | Max | Samples with abs(K) < 0.05 |
 | --- | --- | --- | --- | --- | --- |
 | Sphere, K = 1 | Off (1) | either | 0.99 | 1.01 | 0% |
-| Sphere, K = 1 | 3× (default) | with pending edit | 0 | 9.05 | 88% |
-| Sphere, K = 1 | 3× (default) | with `SmoothOut` | 0.93 | 1.07 | 0% |
+| Sphere, K = 1 | 3× (former default) | with pending edit | 0 | 9.05 | 88% |
+| Sphere, K = 1 | 3× (former default) | with `SmoothOut` | 0.93 | 1.07 | 0% |
 | Torus, K from −4.60 to 2.37 | Off (1) | either | −4.57 | 2.37 | 8% |
-| Torus, K from −4.60 to 2.37 | 3× (default) | with pending edit | −41.1 | 21.4 | 89% |
-| Torus, K from −4.60 to 2.37 | 3× (default) | with `SmoothOut` | −4.62 | 2.39 | 2% |
+| Torus, K from −4.60 to 2.37 | 3× (former default) | with pending edit | −41.1 | 21.4 | 89% |
+| Torus, K from −4.60 to 2.37 | 3× (former default) | with `SmoothOut` | −4.62 | 2.39 | 2% |
 
 Sphere: radius 1, 64 segments. Torus: radii 1 and 0.32, 72 × 24 segments.
 
@@ -42,7 +42,9 @@ The same edit makes `scripts/CurvaturePresetIntegrationTests.swift` fail with
 
 ## Workaround
 
-In the Mesh popover, set Anticipatory Refinement to Off.
+Anticipatory Refinement now defaults to Off, marked with a `TODO:` in
+`MorphoWorkbenchState.swift`. The other levels remain available in the Mesh
+popover and still show the artifact. Restore the 3× default after step 1.
 
 ## Proposed steps
 
