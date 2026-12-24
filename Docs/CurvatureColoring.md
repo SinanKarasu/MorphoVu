@@ -1,6 +1,15 @@
 # Curvature coloring artifacts
 
-Status: open, to be revisited. Written 2026-12-23. Only the workaround is in place.
+Status: open. Written 2026-12-23.
+
+| Problem | Where | State |
+| --- | --- | --- |
+| Refinement reports wrong curvature | ManifoldCore | Open; refinement defaults to Off |
+| Outlier filter rejects good values on uniform surfaces | MorphoVu | Fixed |
+| Flat faces take their color from the corners | MorphoVu | Open |
+
+The first problem is described from "Question" to "Proposed steps". The other two
+have their own sections at the end.
 
 ## Question
 
@@ -64,3 +73,34 @@ popover and still show the artifact. Restore the 3× default after step 1.
 
 Do step 3 after step 1. Before that, it would hide correct values and keep the
 wrong ones.
+
+## A clean picture can still be wrong
+
+At 4× refinement the formula torus and helicoid look evenly green in Gaussian
+mode. About 94% of their samples are wrongly zero, and the outlier filter removes
+the remaining 6%, so everything is drawn as zero. With refinement off, the torus
+gives K from about −7 to 3.5, as it should.
+
+A fixed range of ±1 puts 85% of that torus at the ends of the scale. Auto 98%
+with the linear scale shows the gradual change.
+
+## Outlier filter on uniform surfaces (fixed)
+
+A unit sphere showed yellow-green lines along the seams between its eight mesh
+patches. Curvature there is 0.992 to 0.997 against about 1.001 elsewhere. The
+quartiles were so close together that the filter accepted only 0.998 to 1.004,
+rejected 252 of 2,306 samples, and drew them as zero.
+
+The filter now never rejects a value within 5% of the typical one (the larger
+quartile magnitude). `scripts/CurvatureVisualizationTests.swift` checks that the
+sphere keeps every sample and that a real spike is still rejected.
+
+## Flat faces and sharp edges (open)
+
+An unrefined cube has only 8 vertices, all of them corners. Each reads K = 0.80
+for a side of 1.4, and that color spreads across the flat faces. Setting "Sharp
+at" below 90° makes the whole cube neutral, which is right for the faces but
+hides the edges.
+
+Idea: color edges by how sharply they bend (the dihedral angle) and keep flat
+faces neutral.

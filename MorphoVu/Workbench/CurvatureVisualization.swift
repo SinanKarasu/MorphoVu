@@ -336,15 +336,19 @@ nonisolated struct CurvatureMapping: Equatable, Sendable {
                 let lowerQuartile = percentile(candidates, fraction: 0.25)
                 let upperQuartile = percentile(candidates, fraction: 0.75)
                 let spread = upperQuartile - lowerQuartile
+                // On a nearly uniform surface the quartiles almost coincide, so
+                // ordinary mesh variation would fall outside the fences. A value
+                // within a few percent of the typical one is never an outlier.
+                let typical = max(abs(lowerQuartile), abs(upperQuartile))
+                let tolerance = max(typical * 0.05, 1e-6)
                 if spread > Float.leastNormalMagnitude {
-                    let lowerFence = lowerQuartile - 4.5 * spread
-                    let upperFence = upperQuartile + 4.5 * spread
+                    let lowerFence = lowerQuartile - max(4.5 * spread, tolerance)
+                    let upperFence = upperQuartile + max(4.5 * spread, tolerance)
                     for index in values.indices where accepted[index] {
                         accepted[index] = values[index] >= lowerFence && values[index] <= upperFence
                     }
                 } else {
                     let center = (lowerQuartile + upperQuartile) * 0.5
-                    let tolerance = max(abs(center) * 1e-4, 1e-6)
                     let isolated = values.indices.filter {
                         accepted[$0] && abs(values[$0] - center) > tolerance
                     }

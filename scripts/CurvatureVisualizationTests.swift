@@ -1,5 +1,6 @@
 @testable import MorphoVu
 import Foundation
+import ManifoldKit
 
 @main
 struct CurvatureVisualizationTests {
@@ -28,6 +29,27 @@ struct CurvatureVisualizationTests {
             rejectsOutliers: true
         )
         require(outlierFiltered.last == 0, "an isolated statistical outlier must become neutral")
+
+        // A unit sphere's patch seams differ from the rest by about 1%.
+        let sphere = Solid.sphere(radius: 1, segments: 96).meshData(includingCurvature: true, curvatureRefinement: 1)!
+        let sphereFiltered = CurvatureMapping.preparedValues(
+            values: sphere.gaussianCurvature,
+            maxDihedralAngles: sphere.maxDihedralAngles,
+            surfaceMode: .regular,
+            sharpAngle: 115,
+            rejectsOutliers: true
+        )
+        require(sphereFiltered == sphere.gaussianCurvature, "a sphere's seams must not be rejected")
+
+        // The filter must still catch a spike on that nearly uniform surface.
+        let spiked = CurvatureMapping.preparedValues(
+            values: sphere.gaussianCurvature + [50],
+            maxDihedralAngles: [],
+            surfaceMode: .regular,
+            sharpAngle: 115,
+            rejectsOutliers: true
+        )
+        require(spiked.last == 0 && spiked.dropLast().allSatisfy { $0 != 0 }, "only the spike must be rejected")
 
         let raw = CurvatureMapping.preparedValues(
             values: [-100, 1, 1],
