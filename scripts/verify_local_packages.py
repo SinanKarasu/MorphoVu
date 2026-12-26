@@ -16,7 +16,7 @@ for obj in objects.values():
         raise SystemExit('Unexpected remote app package: ' + obj['repositoryURL'])
     if obj.get('isa') == 'XCLocalSwiftPackageReference':
         path = (repo / obj['relativePath']).resolve()
-        parent = 'Projects' if path.name == 'DiffLangSwift' else 'Packages'
+        parent = 'ProjectsGitHub' if path.name == 'DiffLangSwift' else 'Packages'
         assert path.parent == workspace / parent, path
         assert (path / 'Package.swift').is_file(), path
         local.add(path.name)

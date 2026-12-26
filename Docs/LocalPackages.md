@@ -4,7 +4,7 @@ MorphoVu's eight direct Swift package references now resolve to sibling checkout
 
 `SpatialInput`, `MathInputCore`, `ManifoldCore`, `CPPSymEngine`, `DrJitCore`, `LispPadCore`, `KelvinCAS`, and `TektonParsers`.
 
-`DiffLangSwift` is a ninth, under `/Volumes/GitHubDeveloper/Projects`; the formula-to-solid path uses its `DiffLangSwiftCore` and `DiffLangSymEngineAdapter` products.
+`DiffLangSwift` is a ninth, beside MorphoVu in `/Volumes/GitHubDeveloper/ProjectsGitHub`; the formula-to-solid path uses its `DiffLangSwiftCore` and `DiffLangSymEngineAdapter` products.
 
 The existing package reference UUIDs and product bindings were retained. CPPSymEngine, DrJitCore, LispPadCore, KelvinCAS and TektonParsers were switched from remote Git references to local paths. Unrelated work in the project and app source was preserved.
 

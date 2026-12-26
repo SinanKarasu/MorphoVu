@@ -212,7 +212,7 @@
 			packageReferences = (
 				D5A110000000000000000001 /* XCLocalSwiftPackageReference "../../Packages/SpatialInput" */,
 				C10000000000000000000002 /* XCLocalSwiftPackageReference "../../Packages/MathInputCore" */,
-				D1FF00000000000000000001 /* XCLocalSwiftPackageReference "../../Projects/DiffLangSwift" */,
+				D1FF00000000000000000001 /* XCLocalSwiftPackageReference "../DiffLangSwift" */,
 				B30000000000000000000004 /* XCLocalSwiftPackageReference "../../Packages/CPPSymEngine" */,
 				F7FD143C2FEDC1F6002F7E48 /* XCLocalSwiftPackageReference "../../Packages/ManifoldCore" */,
 				F7FD143F2FEDC217002F7E48 /* XCLocalSwiftPackageReference "../../Packages/TektonParsers" */,
@@ -626,9 +626,9 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../../Packages/MathInputCore;
 		};
-		D1FF00000000000000000001 /* XCLocalSwiftPackageReference "../../Projects/DiffLangSwift" */ = {
+		D1FF00000000000000000001 /* XCLocalSwiftPackageReference "../DiffLangSwift" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = ../../Projects/DiffLangSwift;
+			relativePath = ../DiffLangSwift;
 		};
 		D5A110000000000000000001 /* XCLocalSwiftPackageReference "../../Packages/SpatialInput" */ = {
 			isa = XCLocalSwiftPackageReference;
@@ -667,12 +667,12 @@
 		};
 		D1FF00000000000000000002 /* DiffLangSwiftCore */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = D1FF00000000000000000001 /* XCLocalSwiftPackageReference "../../Projects/DiffLangSwift" */;
+			package = D1FF00000000000000000001 /* XCLocalSwiftPackageReference "../DiffLangSwift" */;
 			productName = DiffLangSwiftCore;
 		};
 		D1FF00000000000000000004 /* DiffLangSymEngineAdapter */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = D1FF00000000000000000001 /* XCLocalSwiftPackageReference "../../Projects/DiffLangSwift" */;
+			package = D1FF00000000000000000001 /* XCLocalSwiftPackageReference "../DiffLangSwift" */;
 			productName = DiffLangSymEngineAdapter;
 		};
 		D5A110000000000000000002 /* SpatialInputRealityKit */ = {
@@ -702,12 +702,12 @@
 		};
 		A150000000000000000000031 /* DiffLangSwiftCore */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = D1FF00000000000000000001 /* XCLocalSwiftPackageReference "../../Projects/DiffLangSwift" */;
+			package = D1FF00000000000000000001 /* XCLocalSwiftPackageReference "../DiffLangSwift" */;
 			productName = DiffLangSwiftCore;
 		};
 		A150000000000000000000032 /* DiffLangSymEngineAdapter */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = D1FF00000000000000000001 /* XCLocalSwiftPackageReference "../../Projects/DiffLangSwift" */;
+			package = D1FF00000000000000000001 /* XCLocalSwiftPackageReference "../DiffLangSwift" */;
 			productName = DiffLangSymEngineAdapter;
 		};
 		A150000000000000000000033 /* ManifoldKit */ = {
