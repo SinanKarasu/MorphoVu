@@ -38,6 +38,27 @@ viewer. The stereographic plane, 3.5 m in radius, reaches under the viewer's fee
 equal-area one, 1.7 m, stops a meter short. The sphere stands to the left, because in
 front it hid the controls, including the button to leave.
 
+## Inversion of a torus
+
+The third example turns a torus into a Dupin cyclide. As with the sphere, points do not
+move along straight lines: the *center* of the inversion moves. With the center at
+(−1/b, 0, 0), infinitely far away at b = 0, the map is
+
+    p ↦ (p + b |p|² e₁) / (1 + 2b x + b² |p|²)
+
+This is the inversion in the sphere around that center through the origin, seen in the
+mirror x ↦ −x. Without the mirror the map could not start as the identity, because an
+inversion turns a left hand into a right hand. So every shape on the way is an inversion
+of the torus, and is itself a cyclide. The grid lines around the tube and along the ring
+are circles, and they stay exact circles.
+
+The center stops at a distance of 2.86 (b = 0.35). At 1.4 it touches the torus, whose
+image then reaches infinity. The formula is DiffLang text in `TorusInversionMap.formula`.
+
+`SpaceMap` differentiates and evaluates such a formula, and holds the drawing that the
+examples share. A new example needs its map, its picture, and a case in
+`ProjectionExample`.
+
 ## Things that went wrong
 
 - `ViewThatFits` around a `RealityView` lost the first frame on the Mac. Nothing showed
@@ -49,14 +70,15 @@ front it hid the controls, including the button to leave.
 
 ## Checks
 
-`scripts/run_integration_test.sh SphereProjectionTests` checks roundness, equal area,
-the closed forms, the derivative, and which way the triangles face. It also prints the
-time per frame. On the development Mac an unoptimized build takes about 21 ms.
+`scripts/run_integration_test.sh TensorPictureTests` checks roundness, equal area,
+the closed forms, the derivative, and which way the triangles face. For the inversion it
+also compares with the definition, and checks that the grid stays made of circles. It also prints the
+time per frame. On the development Mac an unoptimized build takes about 21 ms for
+the sphere and 44 ms for the torus. The Release build has not been timed.
 
 ## Next
 
-1. Inversion: small circles on a torus while it becomes a Dupin cyclide.
-2. Catenoid to helicoid: the ellipses do not change at all.
-3. A TikZ reader, tried on the four examples of TikZ3DLab.
+1. Catenoid to helicoid: the ellipses do not change at all.
+2. A TikZ reader, tried on the four examples of TikZ3DLab.
 
 Also open: grabbing and turning the model by hand on Vision Pro.

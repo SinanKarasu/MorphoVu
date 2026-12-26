@@ -32,12 +32,15 @@
 		A150000000000000000000002 /* Exceptions for "MorphoVu" folder in "MorphoVuVision" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				TensorPictures/ProjectionExample.swift,
 				TensorPictures/ProjectionLabState.swift,
 				TensorPictures/ProjectionLabView.swift,
 				TensorPictures/ProjectionSpatialScenes.swift,
+				TensorPictures/SpaceMap.swift,
 				TensorPictures/SpatialDiagram.swift,
 				TensorPictures/SpatialDiagramEntity.swift,
 				TensorPictures/SphereProjection.swift,
+				TensorPictures/TorusInversion.swift,
 				Workbench/CurvatureControlView.swift,
 				Workbench/CurvatureVisualization.swift,
 				Workbench/FormulaPanel.swift,

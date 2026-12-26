@@ -5,11 +5,13 @@ import Observation
 @MainActor
 @Observable
 final class ProjectionLabState {
-    var projection: SphereProjection = .stereographic
-    /// 0 is the sphere, 1 the plane.
-    var flatness = 0.0
-    /// Degrees from the point of contact.
-    var probeDegrees = 60.0
+    var example: ProjectionExample = .sphere(.stereographic) {
+        didSet { markedDegrees = min(markedDegrees, example.markedRange.upperBound) }
+    }
+    /// 0 is the sphere or torus, 1 what it turns into.
+    var progress = 0.0
+    /// Position of the marked circle.
+    var markedDegrees = 60.0
     private(set) var isPlaying = false
 
 #if os(visionOS)
@@ -17,34 +19,53 @@ final class ProjectionLabState {
     var isImmersed = false
 #endif
 
-    @ObservationIgnored private var maps: [SphereProjection: SphereProjectionMap] = [:]
+    @ObservationIgnored private var sphereMaps: [SphereProjection: SphereProjectionMap] = [:]
+    @ObservationIgnored private var torusMap: TorusInversionMap?
     @ObservationIgnored private var playback: Task<Void, Never>?
 
-    var curving: Double { 1 - flatness }
+    private var markedAngle: Double { markedDegrees * .pi / 180 }
+    private var curving: Double { 1 - progress }
+    private var strength: Double { progress * TorusInversionMap.greatestStrength }
 
     /// Nil if the formula cannot be compiled, which the tests rule out.
-    var map: SphereProjectionMap? {
-        if let map = maps[projection] { return map }
+    private func sphereMap(_ projection: SphereProjection) -> SphereProjectionMap? {
+        if let map = sphereMaps[projection] { return map }
         let map = try? SphereProjectionMap(projection)
-        maps[projection] = map
+        sphereMaps[projection] = map
         return map
     }
 
+    private var inversion: TorusInversionMap? {
+        if torusMap == nil { torusMap = try? TorusInversionMap() }
+        return torusMap
+    }
+
     var diagram: SpatialDiagram {
-        guard let map else { return SpatialDiagram() }
-        return SphereProjectionPicture.diagram(of: map, curving: curving, probeAngle: probeDegrees * .pi / 180)
+        switch example {
+        case .sphere(let projection):
+            sphereMap(projection).map {
+                SphereProjectionPicture.diagram(of: $0, curving: curving, probeAngle: markedAngle)
+            } ?? SpatialDiagram()
+        case .torusInversion:
+            inversion?.diagram(strength: strength, markedAngle: markedAngle) ?? SpatialDiagram()
+        }
     }
 
     var stretch: Stretch? {
-        map?.frame(angle: probeDegrees * .pi / 180, longitude: SphereProjectionPicture.probeLongitude,
-                   curving: curving)?.stretch
+        switch example {
+        case .sphere(let projection):
+            sphereMap(projection)?.frame(angle: markedAngle, longitude: SphereProjectionPicture.probeLongitude,
+                                         curving: curving)?.stretch
+        case .torusInversion:
+            inversion?.markedFrame(along: markedAngle, strength: strength)?.stretch
+        }
     }
 
-    /// Unrolls and rolls up again, slowing down at both ends, until stopped.
+    /// Goes to the other end and back, slowing down at both ends, until stopped.
     func togglePlayback() {
         if isPlaying { return stop() }
         isPlaying = true
-        var phase = acos(1 - 2 * flatness)
+        var phase = acos(1 - 2 * progress)
         var last = ContinuousClock.now
         playback = Task { [weak self] in
             while !Task.isCancelled {
@@ -53,7 +74,7 @@ final class ProjectionLabState {
                 let now = ContinuousClock.now
                 phase += Double((now - last) / .seconds(1)) * .pi / 6
                 last = now
-                flatness = (1 - cos(phase)) / 2
+                progress = (1 - cos(phase)) / 2
             }
         }
     }

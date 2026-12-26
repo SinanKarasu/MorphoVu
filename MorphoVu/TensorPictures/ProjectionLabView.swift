@@ -1,7 +1,8 @@
 import RealityKit
 import SwiftUI
 
-/// Unrolls a sphere into the plane and shows what that does to small circles.
+/// Unrolls a sphere into the plane, or inverts a torus, and shows what that does to
+/// small circles.
 struct ProjectionLabView: View {
     @Environment(ProjectionLabState.self) private var state
 #if os(visionOS)
@@ -40,35 +41,36 @@ struct ProjectionLabView: View {
     private var controls: some View {
         @Bindable var state = state
         return VStack(alignment: .leading, spacing: 18) {
-            Text("Projections of a Sphere").font(.title2.weight(.semibold))
+            Text(state.example.heading).font(.title2.weight(.semibold))
 
             VStack(alignment: .leading, spacing: 6) {
-                Picker("Projection", selection: $state.projection) {
-                    ForEach(SphereProjection.allCases) { Text($0.title).tag($0) }
+                Picker("Example", selection: $state.example) {
+                    ForEach(ProjectionExample.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
-                Text(state.projection.summary).font(.callout).foregroundStyle(.secondary)
+                Text(state.example.summary).font(.callout).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text("Sphere").font(.callout)
-                    Slider(value: $state.flatness, in: 0...1) { editing in if editing { state.stop() } }
-                        .accessibilityLabel("Flatness")
-                    Text("Plane").font(.callout)
+                    Text(state.example.ends.start).font(.callout)
+                    Slider(value: $state.progress, in: 0...1) { editing in if editing { state.stop() } }
+                        .accessibilityLabel("Progress")
+                    Text(state.example.ends.end).font(.callout)
                 }
-                Button(state.isPlaying ? "Stop" : "Unroll",
+                Button(state.isPlaying ? "Stop" : state.example.action,
                        systemImage: state.isPlaying ? "stop.fill" : "play.fill") { state.togglePlayback() }
             }
 
             Divider()
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("Marked circle: \(state.probeDegrees, specifier: "%.0f")° from the point of contact")
+                Text("Marked circle: \(state.markedDegrees, specifier: "%.0f")° \(state.example.markedPlace)")
                     .font(.callout)
-                Slider(value: $state.probeDegrees, in: 0...110).accessibilityLabel("Position of the marked circle")
+                Slider(value: $state.markedDegrees, in: state.example.markedRange)
+                    .accessibilityLabel("Position of the marked circle")
                 if let stretch = state.stretch {
                     Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 4) {
                         row("Longest stretch", stretch.largest)
@@ -101,7 +103,8 @@ struct ProjectionLabView: View {
                 Button("Open the Model", systemImage: "cube.transparent") {
                     openWindow(id: ProjectionSceneID.volume)
                 }
-                Button(state.isImmersed ? "Leave the Map" : "Stand on the Map", systemImage: "figure.stand") {
+                Button(state.isImmersed ? state.example.fullSize.leave : state.example.fullSize.enter,
+                       systemImage: "figure.stand") {
                     Task { await toggleSpace() }
                 }
             }
@@ -152,11 +155,14 @@ struct ProjectionSceneView: View {
 
     var body: some View {
         let diagram = state.diagram
+#if os(visionOS)
+        let reach = state.example.reach
+#endif
         RealityView { content in
 #if os(visionOS)
             // A volume 1 m wide, usually at eye level: tilted toward the viewer, because
             // the plane would otherwise be seen edge-on.
-            picture.root.scale = SIMD3(repeating: Float(0.48 / SphereProjectionPicture.largestRadius))
+            picture.root.scale = SIMD3(repeating: 0.48 / reach)
             picture.root.orientation = simd_quatf(angle: .pi / 6, axis: [1, 0, 0])
             picture.root.position = [0, -0.04, -0.04]
 #else
@@ -168,7 +174,9 @@ struct ProjectionSceneView: View {
             try? picture.show(diagram)
         } update: { _ in
             try? picture.show(diagram)
-#if !os(visionOS)
+#if os(visionOS)
+            picture.root.scale = SIMD3(repeating: 0.48 / reach)
+#else
             turn()
 #endif
         }
@@ -191,14 +199,14 @@ struct ProjectionSceneView: View {
     /// The virtual camera stays at the origin and looks along -z.
     private func turn() {
         picture.root.orientation = simd_quatf(angle: pitch, axis: [1, 0, 0]) * simd_quatf(angle: yaw, axis: [0, 1, 0])
-        picture.root.position = [0, -0.6, -7.5]
+        picture.root.position = [0, -state.example.middle, -7.5]
     }
 #endif
 }
 
 #if os(visionOS)
 /// The sphere stands on the floor, 2 m high, and unrolls until the viewer stands on
-/// the map.
+/// the map. The torus is 2.8 m wide and floats, so that the cyclide clears the floor.
 struct ProjectionSpaceView: View {
     @Environment(ProjectionLabState.self) private var state
     @State private var picture = SpatialDiagramEntity()
@@ -207,16 +215,17 @@ struct ProjectionSpaceView: View {
     var body: some View {
         let diagram = state.diagram
         let hidesRoom = state.hidesRoom
+        let standpoint = state.example.standpoint
         RealityView { content in
             // In a space the origin is on the floor at the viewer's feet. Just above
             // it, so that the plane does not flicker against the real floor.
-            // To the left, so that the sphere does not hide the controls.
-            picture.root.position = [-1.9, 0.02, -2]
+            picture.root.position = standpoint
             content.add(picture.root)
             lights.isEnabled = hidesRoom
             content.add(lights)
             try? picture.show(diagram)
         } update: { _ in
+            picture.root.position = standpoint
             lights.isEnabled = hidesRoom
             try? picture.show(diagram)
         }
