@@ -15,6 +15,11 @@ struct ContentView: View {
                     Label("Workbench", systemImage: "cube.transparent")
                 }
 
+            ProjectionLabView()
+                .tabItem {
+                    Label("Projections", systemImage: "globe")
+                }
+
             KeyboardLabView()
                 .tabItem {
                     Label("Keyboard Lab", systemImage: "keyboard")
@@ -47,4 +52,5 @@ struct ContentView: View {
 #Preview {
     ContentView()
         .environment(MorphoWorkbenchState())
+        .environment(ProjectionLabState())
 }
