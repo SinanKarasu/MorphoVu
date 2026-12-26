@@ -210,7 +210,8 @@ struct ProjectionSpaceView: View {
         RealityView { content in
             // In a space the origin is on the floor at the viewer's feet. Just above
             // it, so that the plane does not flicker against the real floor.
-            picture.root.position = [0, 0.02, -2.2]
+            // To the left, so that the sphere does not hide the controls.
+            picture.root.position = [-1.9, 0.02, -2]
             content.add(picture.root)
             lights.isEnabled = hidesRoom
             content.add(lights)

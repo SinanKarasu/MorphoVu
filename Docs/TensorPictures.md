@@ -35,7 +35,8 @@ infinity in the stereographic map. The rest of the sphere is left open.
 On Vision Pro the model opens in a volume beside the controls, and "Stand on the Map"
 opens an immersive space at full size: the sphere is 2 m high and unrolls toward the
 viewer. The stereographic plane, 3.5 m in radius, reaches under the viewer's feet; the
-equal-area one, 1.7 m, stops just short.
+equal-area one, 1.7 m, stops a meter short. The sphere stands to the left, because in
+front it hid the controls, including the button to leave.
 
 ## Things that went wrong
 
