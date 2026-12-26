@@ -50,10 +50,12 @@ struct MorphoWorkbenchRootView: View {
             VStack(alignment: .leading, spacing: 18) {
                 headerCard
                 sceneLaunchPanel
+                shapePanel
                 formulaPanel
-                presetPanel
                 statsPanel
+#if !MORPHOVU_STORE
                 structurePanel
+#endif
             }
             .padding(20)
         }
@@ -73,10 +75,7 @@ struct MorphoWorkbenchRootView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("MorphoVu Workbench")
                 .font(.largeTitle.bold())
-            Text("A clean scene host for manifold geometry now, with room for a later runtime bridge from PyDE-style tooling.")
-                .foregroundStyle(palette.secondaryInk)
-            Text("The geometry engine now lives inside MorphoVu, and the render path is intentionally closer to ManifoldWorkbench than the old embedded PyDE card preview.")
-                .font(.subheadline)
+            Text("Choose a shape or enter a formula, and see its curvature in color.")
                 .foregroundStyle(palette.secondaryInk)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -84,6 +83,7 @@ struct MorphoWorkbenchRootView: View {
         .background(panelBackground)
     }
 
+#if os(macOS)
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 18) {
             headerCard
@@ -91,6 +91,7 @@ struct MorphoWorkbenchRootView: View {
             presetPanel
         }
     }
+#endif
 
     private var formulaPanel: some View {
         FormulaPanel(state: state)
@@ -98,6 +99,30 @@ struct MorphoWorkbenchRootView: View {
             .background(panelTintBackground)
     }
 
+    /// A `List` has no height of its own inside a scrolling page.
+    private var shapePanel: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Shapes").font(.title3.bold())
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), spacing: 12)], spacing: 12) {
+                ForEach(state.groupedPresets.flatMap(\.1), id: \.id) { preset in
+                    let isSelected = selectedPresetBinding.wrappedValue == preset
+                    Button { selectedPresetBinding.wrappedValue = preset } label: {
+                        Label(preset.title, systemImage: preset.symbolName)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(isSelected ? MorphoTheme.accent : nil)
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                    .help(preset.summary)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(20)
+        .background(panelTintBackground)
+    }
+
+#if os(macOS)
     private var presetPanel: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Shapes")
@@ -130,6 +155,7 @@ struct MorphoWorkbenchRootView: View {
         .padding(20)
         .background(panelTintBackground)
     }
+#endif
 
     private var scenePanel: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -161,7 +187,7 @@ struct MorphoWorkbenchRootView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Scene Window")
                 .font(.title3.bold())
-            Text("On visionOS, keep the controls flat and the geometry in its own dedicated volumetric window.")
+            Text("The solid opens in its own window, which you can walk around.")
                 .foregroundStyle(palette.secondaryInk)
 
 #if os(visionOS)
@@ -219,7 +245,7 @@ struct MorphoWorkbenchRootView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Shared Structure")
                 .font(.title3.bold())
-            Text("This is the seed contract for future runtime integration: a stable shape/preset/mesh summary that MorphoVu can later accept from Python or another authoring layer.")
+            Text("A summary of the shape and its mesh, for use by other tools.")
                 .foregroundStyle(palette.secondaryInk)
 
             ScrollView {
@@ -298,29 +324,3 @@ struct MorphoWorkbenchRootView: View {
             .shadow(color: palette.shadow, radius: 10, y: 5)
     }
 }
-
-#if os(visionOS)
-struct MorphoSceneWindowView: View {
-    @Environment(MorphoWorkbenchState.self) private var state
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text(state.shape.title)
-                    .font(.headline)
-                Spacer()
-                Text("\(state.solid.triangleCount) tris")
-                    .font(.caption.monospaced())
-                    .foregroundStyle(.secondary)
-            }
-
-            MorphoSceneRenderView(state: state, showsProgress: false)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        }
-        .padding(18)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .padding(12)
-    }
-}
-#endif

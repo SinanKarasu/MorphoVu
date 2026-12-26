@@ -7,26 +7,65 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		D1FF00000000000000000003 /* DiffLangSwiftCore in Frameworks */ = {isa = PBXBuildFile; productRef = D1FF00000000000000000002 /* DiffLangSwiftCore */; };
-		D1FF00000000000000000005 /* DiffLangSymEngineAdapter in Frameworks */ = {isa = PBXBuildFile; productRef = D1FF00000000000000000004 /* DiffLangSymEngineAdapter */; };
-		D5A110000000000000000003 /* SpatialInputRealityKit in Frameworks */ = {isa = PBXBuildFile; productRef = D5A110000000000000000002 /* SpatialInputRealityKit */; };
 		B10000000000000000000004 /* CPPSymEngine in Frameworks */ = {isa = PBXBuildFile; productRef = B40000000000000000000004 /* CPPSymEngine */; };
 		B30000000000000000000014 /* LispPadCore in Frameworks */ = {isa = PBXBuildFile; productRef = B30000000000000000000013 /* LispPadCore */; };
 		B30000000000000000000016 /* KelvinGUI in Frameworks */ = {isa = PBXBuildFile; productRef = B30000000000000000000015 /* KelvinGUI */; };
 		C10000000000000000000001 /* MathInputCore in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000003 /* MathInputCore */; };
+		D1FF00000000000000000003 /* DiffLangSwiftCore in Frameworks */ = {isa = PBXBuildFile; productRef = D1FF00000000000000000002 /* DiffLangSwiftCore */; };
+		D1FF00000000000000000005 /* DiffLangSymEngineAdapter in Frameworks */ = {isa = PBXBuildFile; productRef = D1FF00000000000000000004 /* DiffLangSymEngineAdapter */; };
+		D5A110000000000000000003 /* SpatialInputRealityKit in Frameworks */ = {isa = PBXBuildFile; productRef = D5A110000000000000000002 /* SpatialInputRealityKit */; };
 		F795E8092FEB70CA00D972D7 /* DrJitKit in Frameworks */ = {isa = PBXBuildFile; productRef = F795E8082FEB70CA00D972D7 /* DrJitKit */; };
 		F7FD143E2FEDC1F6002F7E48 /* ManifoldKit in Frameworks */ = {isa = PBXBuildFile; productRef = F7FD143D2FEDC1F6002F7E48 /* ManifoldKit */; };
 		F7FD14412FEDC217002F7E48 /* TektonParsers in Frameworks */ = {isa = PBXBuildFile; productRef = F7FD14402FEDC217002F7E48 /* TektonParsers */; };
+		A150000000000000000000020 /* SpatialInputRealityKit in Frameworks */ = {isa = PBXBuildFile; productRef = A150000000000000000000030 /* SpatialInputRealityKit */; };
+		A150000000000000000000021 /* DiffLangSwiftCore in Frameworks */ = {isa = PBXBuildFile; productRef = A150000000000000000000031 /* DiffLangSwiftCore */; };
+		A150000000000000000000022 /* DiffLangSymEngineAdapter in Frameworks */ = {isa = PBXBuildFile; productRef = A150000000000000000000032 /* DiffLangSymEngineAdapter */; };
+		A150000000000000000000023 /* ManifoldKit in Frameworks */ = {isa = PBXBuildFile; productRef = A150000000000000000000033 /* ManifoldKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		F71EBAA62F7B181200FDC9C2 /* MorphoVu.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MorphoVu.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A150000000000000000000001 /* MorphoVuVision.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MorphoVuVision.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		A150000000000000000000002 /* Exceptions for "MorphoVu" folder in "MorphoVuVision" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				TensorPictures/ProjectionLabState.swift,
+				TensorPictures/ProjectionLabView.swift,
+				TensorPictures/ProjectionSpatialScenes.swift,
+				TensorPictures/SpatialDiagram.swift,
+				TensorPictures/SpatialDiagramEntity.swift,
+				TensorPictures/SphereProjection.swift,
+				Workbench/CurvatureControlView.swift,
+				Workbench/CurvatureVisualization.swift,
+				Workbench/FormulaPanel.swift,
+				Workbench/FormulaSolid.swift,
+				Workbench/MeshControlView.swift,
+				Workbench/MorphoGeometry.swift,
+				Workbench/MorphoSceneRenderView.swift,
+				Workbench/MorphoTheme.swift,
+				Workbench/MorphoWorkbenchRootView.swift,
+				Workbench/MorphoWorkbenchState.swift,
+				Workbench/WorkbenchSpatialScenes.swift,
+			);
+			target = A150000000000000000000004 /* MorphoVuVision */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		F71EBAA82F7B181200FDC9C2 /* MorphoVu */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A150000000000000000000002 /* Exceptions for "MorphoVu" folder in "MorphoVuVision" target */,
+			);
 			path = MorphoVu;
+			sourceTree = "<group>";
+		};
+		A150000000000000000000003 /* MorphoVuVision */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MorphoVuVision;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -49,6 +88,17 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A150000000000000000000006 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A150000000000000000000020 /* SpatialInputRealityKit in Frameworks */,
+				A150000000000000000000021 /* DiffLangSwiftCore in Frameworks */,
+				A150000000000000000000022 /* DiffLangSymEngineAdapter in Frameworks */,
+				A150000000000000000000023 /* ManifoldKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -57,6 +107,7 @@
 			children = (
 				F71EBAA72F7B181200FDC9C2 /* Products */,
 				F71EBAA82F7B181200FDC9C2 /* MorphoVu */,
+				A150000000000000000000003 /* MorphoVuVision */,
 			);
 			sourceTree = "<group>";
 		};
@@ -64,6 +115,7 @@
 			isa = PBXGroup;
 			children = (
 				F71EBAA62F7B181200FDC9C2 /* MorphoVu.app */,
+				A150000000000000000000001 /* MorphoVuVision.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -104,6 +156,32 @@
 			productReference = F71EBAA62F7B181200FDC9C2 /* MorphoVu.app */;
 			productType = "com.apple.product-type.application";
 		};
+		A150000000000000000000004 /* MorphoVuVision */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A150000000000000000000008 /* Build configuration list for PBXNativeTarget "MorphoVuVision" */;
+			buildPhases = (
+				A150000000000000000000005 /* Sources */,
+				A150000000000000000000006 /* Frameworks */,
+				A150000000000000000000007 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A150000000000000000000003 /* MorphoVuVision */,
+			);
+			name = MorphoVuVision;
+			packageProductDependencies = (
+				A150000000000000000000030 /* SpatialInputRealityKit */,
+				A150000000000000000000031 /* DiffLangSwiftCore */,
+				A150000000000000000000032 /* DiffLangSymEngineAdapter */,
+				A150000000000000000000033 /* ManifoldKit */,
+			);
+			productName = MorphoVuVision;
+			productReference = A150000000000000000000001 /* MorphoVuVision.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -129,15 +207,15 @@
 			mainGroup = F71EBA9D2F7B181100FDC9C2;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				D5A110000000000000000001 /* SpatialInput */,
+				D5A110000000000000000001 /* XCLocalSwiftPackageReference "../../Packages/SpatialInput" */,
 				C10000000000000000000002 /* XCLocalSwiftPackageReference "../../Packages/MathInputCore" */,
 				D1FF00000000000000000001 /* XCLocalSwiftPackageReference "../../Projects/DiffLangSwift" */,
-				B30000000000000000000004 /* XCLocalSwiftPackageReference "CPPSymEngine" */,
+				B30000000000000000000004 /* XCLocalSwiftPackageReference "../../Packages/CPPSymEngine" */,
 				F7FD143C2FEDC1F6002F7E48 /* XCLocalSwiftPackageReference "../../Packages/ManifoldCore" */,
-				F7FD143F2FEDC217002F7E48 /* XCLocalSwiftPackageReference "TektonParsers" */,
-				B30000000000000000000011 /* XCLocalSwiftPackageReference "DrJitCore" */,
-				B30000000000000000000012 /* XCLocalSwiftPackageReference "LispPadCore" */,
-				B30000000000000000000017 /* XCLocalSwiftPackageReference "KelvinCAS" */,
+				F7FD143F2FEDC217002F7E48 /* XCLocalSwiftPackageReference "../../Packages/TektonParsers" */,
+				B30000000000000000000011 /* XCLocalSwiftPackageReference "../../Packages/DrJitCore" */,
+				B30000000000000000000012 /* XCLocalSwiftPackageReference "../../Packages/LispPadCore" */,
+				B30000000000000000000017 /* XCLocalSwiftPackageReference "../../Packages/KelvinCAS" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = F71EBAA72F7B181200FDC9C2 /* Products */;
@@ -145,12 +223,20 @@
 			projectRoot = "";
 			targets = (
 				F71EBAA52F7B181200FDC9C2 /* MorphoVu */,
+				A150000000000000000000004 /* MorphoVuVision */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		F71EBAA42F7B181200FDC9C2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A150000000000000000000007 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -182,6 +268,13 @@
 
 /* Begin PBXSourcesBuildPhase section */
 		F71EBAA22F7B181200FDC9C2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A150000000000000000000005 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -413,6 +506,70 @@
 			};
 			name = Release;
 		};
+		A150000000000000000000009 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 4HVP45GV3U;
+				"EXCLUDED_ARCHS[sdk=xrsimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = MorphoVu;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				INFOPLIST_KEY_NSAccessoryTrackingUsageDescription = "Track a spatial stylus to select points on mathematical surfaces.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.bozuk.MorphoVu;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = xros;
+				SUPPORTED_PLATFORMS = "xros xrsimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) MORPHOVU_STORE";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_INTEROP_MODE = objcxx;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 7;
+				XROS_DEPLOYMENT_TARGET = 26.4;
+			};
+			name = Debug;
+		};
+		A150000000000000000000010 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 4HVP45GV3U;
+				"EXCLUDED_ARCHS[sdk=xrsimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = MorphoVu;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				INFOPLIST_KEY_NSAccessoryTrackingUsageDescription = "Track a spatial stylus to select points on mathematical surfaces.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.bozuk.MorphoVu;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = xros;
+				SUPPORTED_PLATFORMS = "xros xrsimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) MORPHOVU_STORE";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_INTEROP_MODE = objcxx;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 7;
+				XROS_DEPLOYMENT_TARGET = 26.4;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -434,48 +591,77 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		A150000000000000000000008 /* Build configuration list for PBXNativeTarget "MorphoVuVision" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A150000000000000000000009 /* Debug */,
+				A150000000000000000000010 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
+		B30000000000000000000004 /* XCLocalSwiftPackageReference "../../Packages/CPPSymEngine" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Packages/CPPSymEngine;
+		};
+		B30000000000000000000011 /* XCLocalSwiftPackageReference "../../Packages/DrJitCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Packages/DrJitCore;
+		};
+		B30000000000000000000012 /* XCLocalSwiftPackageReference "../../Packages/LispPadCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Packages/LispPadCore;
+		};
+		B30000000000000000000017 /* XCLocalSwiftPackageReference "../../Packages/KelvinCAS" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Packages/KelvinCAS;
+		};
+		C10000000000000000000002 /* XCLocalSwiftPackageReference "../../Packages/MathInputCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Packages/MathInputCore;
+		};
 		D1FF00000000000000000001 /* XCLocalSwiftPackageReference "../../Projects/DiffLangSwift" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../../Projects/DiffLangSwift;
 		};
-		D5A110000000000000000001 /* SpatialInput */ = {isa = XCLocalSwiftPackageReference; relativePath = ../../Packages/SpatialInput; };
-
-		C10000000000000000000002 /* XCLocalSwiftPackageReference "../../Packages/MathInputCore" */ = {
+		D5A110000000000000000001 /* XCLocalSwiftPackageReference "../../Packages/SpatialInput" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = ../../Packages/MathInputCore;
+			relativePath = ../../Packages/SpatialInput;
 		};
 		F7FD143C2FEDC1F6002F7E48 /* XCLocalSwiftPackageReference "../../Packages/ManifoldCore" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../../Packages/ManifoldCore;
 		};
-		B30000000000000000000004 /* XCLocalSwiftPackageReference "CPPSymEngine" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = ../../Packages/CPPSymEngine;
-		};
-		B30000000000000000000011 /* XCLocalSwiftPackageReference "DrJitCore" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = ../../Packages/DrJitCore;
-		};
-		B30000000000000000000012 /* XCLocalSwiftPackageReference "LispPadCore" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = ../../Packages/LispPadCore;
-		};
-		B30000000000000000000017 /* XCLocalSwiftPackageReference "KelvinCAS" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = ../../Packages/KelvinCAS;
-		};
-		F7FD143F2FEDC217002F7E48 /* XCLocalSwiftPackageReference "TektonParsers" */ = {
+		F7FD143F2FEDC217002F7E48 /* XCLocalSwiftPackageReference "../../Packages/TektonParsers" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../../Packages/TektonParsers;
 		};
 /* End XCLocalSwiftPackageReference section */
 
-
-
 /* Begin XCSwiftPackageProductDependency section */
+		B30000000000000000000013 /* LispPadCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B30000000000000000000012 /* XCLocalSwiftPackageReference "../../Packages/LispPadCore" */;
+			productName = LispPadCore;
+		};
+		B30000000000000000000015 /* KelvinGUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B30000000000000000000017 /* XCLocalSwiftPackageReference "../../Packages/KelvinCAS" */;
+			productName = KelvinGUI;
+		};
+		B40000000000000000000004 /* CPPSymEngine */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B30000000000000000000004 /* XCLocalSwiftPackageReference "../../Packages/CPPSymEngine" */;
+			productName = CPPSymEngine;
+		};
+		C10000000000000000000003 /* MathInputCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C10000000000000000000002 /* XCLocalSwiftPackageReference "../../Packages/MathInputCore" */;
+			productName = MathInputCore;
+		};
 		D1FF00000000000000000002 /* DiffLangSwiftCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = D1FF00000000000000000001 /* XCLocalSwiftPackageReference "../../Projects/DiffLangSwift" */;
@@ -486,30 +672,14 @@
 			package = D1FF00000000000000000001 /* XCLocalSwiftPackageReference "../../Projects/DiffLangSwift" */;
 			productName = DiffLangSymEngineAdapter;
 		};
-		D5A110000000000000000002 /* SpatialInputRealityKit */ = {isa = XCSwiftPackageProductDependency; package = D5A110000000000000000001 /* SpatialInput */; productName = SpatialInputRealityKit; };
-		B30000000000000000000013 /* LispPadCore */ = {
+		D5A110000000000000000002 /* SpatialInputRealityKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = B30000000000000000000012 /* XCLocalSwiftPackageReference "LispPadCore" */;
-			productName = LispPadCore;
-		};
-		B30000000000000000000015 /* KelvinGUI */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = B30000000000000000000017 /* XCLocalSwiftPackageReference "KelvinCAS" */;
-			productName = KelvinGUI;
-		};
-		B40000000000000000000004 /* CPPSymEngine */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = B30000000000000000000004 /* XCLocalSwiftPackageReference "CPPSymEngine" */;
-			productName = CPPSymEngine;
-		};
-		C10000000000000000000003 /* MathInputCore */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = C10000000000000000000002 /* XCLocalSwiftPackageReference "../../Packages/MathInputCore" */;
-			productName = MathInputCore;
+			package = D5A110000000000000000001 /* XCLocalSwiftPackageReference "../../Packages/SpatialInput" */;
+			productName = SpatialInputRealityKit;
 		};
 		F795E8082FEB70CA00D972D7 /* DrJitKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = B30000000000000000000011 /* XCLocalSwiftPackageReference "DrJitCore" */;
+			package = B30000000000000000000011 /* XCLocalSwiftPackageReference "../../Packages/DrJitCore" */;
 			productName = DrJitKit;
 		};
 		F7FD143D2FEDC1F6002F7E48 /* ManifoldKit */ = {
@@ -519,8 +689,28 @@
 		};
 		F7FD14402FEDC217002F7E48 /* TektonParsers */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = F7FD143F2FEDC217002F7E48 /* XCLocalSwiftPackageReference "TektonParsers" */;
+			package = F7FD143F2FEDC217002F7E48 /* XCLocalSwiftPackageReference "../../Packages/TektonParsers" */;
 			productName = TektonParsers;
+		};
+		A150000000000000000000030 /* SpatialInputRealityKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D5A110000000000000000001 /* XCLocalSwiftPackageReference "../../Packages/SpatialInput" */;
+			productName = SpatialInputRealityKit;
+		};
+		A150000000000000000000031 /* DiffLangSwiftCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D1FF00000000000000000001 /* XCLocalSwiftPackageReference "../../Projects/DiffLangSwift" */;
+			productName = DiffLangSwiftCore;
+		};
+		A150000000000000000000032 /* DiffLangSymEngineAdapter */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D1FF00000000000000000001 /* XCLocalSwiftPackageReference "../../Projects/DiffLangSwift" */;
+			productName = DiffLangSymEngineAdapter;
+		};
+		A150000000000000000000033 /* ManifoldKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F7FD143C2FEDC1F6002F7E48 /* XCLocalSwiftPackageReference "../../Packages/ManifoldCore" */;
+			productName = ManifoldKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

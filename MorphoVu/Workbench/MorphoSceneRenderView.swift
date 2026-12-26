@@ -13,7 +13,11 @@ struct MorphoSceneRenderView: View {
     @Environment(\.colorScheme) private var colorScheme
 
     @State private var probe = SpatialProbeController()
+#if os(visionOS)
+    @State private var nativeManipulation = true
+#else
     @State private var nativeManipulation = false
+#endif
     @GestureState private var orbitActive = false
     @State private var yaw: Float = 0.35
     @State private var pitch: Float = 0.28
@@ -49,13 +53,10 @@ struct MorphoSceneRenderView: View {
         .gesture(orbitGesture, including: nativeManipulation ? .none : .all)
         .onChange(of: orbitActive) { _, active in if !active { dragStartOrbit = nil } }
         .onDisappear { probe.stop() }
-        .onChange(of: nativeManipulation) { _, enabled in probe.setManipulationEnabled(enabled) }
+        .onChange(of: nativeManipulation) { _, _ in syncManipulation() }
 #if os(visionOS)
-        .overlay(alignment: .topLeading) {
-            Toggle("Grab model", isOn: $nativeManipulation)
-                .toggleStyle(.button).padding()
-        }
-#endif
+        .ornament(attachmentAnchor: .scene(.bottomFront)) { volumeControls }
+#else
         .overlay(alignment: .bottomLeading) { SpatialProbeReadout(probe).padding() }
 #if os(macOS)
         .onScrollWheel { event in
@@ -71,19 +72,54 @@ struct MorphoSceneRenderView: View {
                     .padding()
             }
         }
-        .overlay(alignment: .bottom) {
-            if state.curvaturePreferences.isEnabled,
-               state.curvaturePreferences.showLegend,
-               state.curvatureField != nil {
-                CurvatureLegend(
-                    palette: state.curvaturePreferences.palette,
-                    quantity: state.curvaturePreferences.quantity,
-                    maximumMagnitude: curvatureMaximum
-                )
-                .padding(16)
-            }
+        .overlay(alignment: .bottom) { legend.padding(16) }
+#endif
+    }
+
+    @ViewBuilder
+    private var legend: some View {
+        if state.curvaturePreferences.isEnabled,
+           state.curvaturePreferences.showLegend,
+           state.curvatureField != nil {
+            CurvatureLegend(
+                palette: state.curvaturePreferences.palette,
+                quantity: state.curvaturePreferences.quantity,
+                maximumMagnitude: curvatureMaximum
+            )
         }
     }
+
+#if os(visionOS)
+    private var volumeControls: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 16) {
+                Text(state.shape.title).font(.headline)
+                Toggle("Grab", systemImage: "hand.pinch", isOn: $nativeManipulation)
+                    .toggleStyle(.button)
+                if state.isBuilding { ProgressView() }
+            }
+            legend
+            // Of no interest without a stylus.
+            if probe.accessory.latestSample != nil || probe.selectedPoint != nil {
+                SpatialProbeReadout(probe)
+            }
+        }
+        .padding(16)
+        .glassBackgroundEffect()
+    }
+
+    /// Centers a new solid in the volume and scales it to fit. The model is scaled and
+    /// not the pivot, which also carries the anchors of a tracked stylus.
+    private func fitToVolume(_ positions: [SIMD3<Float>]) {
+        guard let first = positions.first else { return }
+        let (low, high) = positions.reduce((first, first)) { (simd_min($0.0, $1), simd_max($0.1, $1)) }
+        let center = (low + high) / 2
+        let radius = positions.reduce(Float(0)) { max($0, simd_distance($1, center)) }
+        let scale = radius > 0 ? 0.28 / radius : 1
+        sceneController.modelEntity.transform = Transform(
+            scale: SIMD3(repeating: scale), translation: -scale * center)
+    }
+#endif
 
     private var orbitGesture: some Gesture {
         DragGesture(minimumDistance: 2)
@@ -159,11 +195,22 @@ struct MorphoSceneRenderView: View {
             materials: [material]
         )
 
+#if os(visionOS)
+        if sceneController.renderedRevision != state.buildRevision { fitToVolume(mesh.positions) }
+#endif
         probe.surface = .init(positions: mesh.positions, indices: mesh.indices)
         probe.model = sceneController.modelEntity
-        probe.setManipulationEnabled(nativeManipulation)
+        syncManipulation()
         sceneController.renderedRevision = state.buildRevision
         sceneController.renderedCurvatureRevision = curvatureRevision
+    }
+
+    private func syncManipulation() {
+        probe.setManipulationEnabled(nativeManipulation)
+#if os(visionOS)
+        // The default returns the model to its place when it is let go.
+        sceneController.modelEntity.components[ManipulationComponent.self]?.releaseBehavior = .stay
+#endif
     }
 
     @MainActor
@@ -171,7 +218,10 @@ struct MorphoSceneRenderView: View {
         let rotX = simd_quatf(angle: pitch, axis: SIMD3(1, 0, 0))
         let rotY = simd_quatf(angle: yaw, axis: SIMD3(0, 1, 0))
         sceneController.pivotEntity.orientation = rotY * rotX
+#if !os(visionOS)
+        // The virtual camera is at the origin. A volume is looked into from outside.
         sceneController.pivotEntity.position = SIMD3(0, 0, -distance)
+#endif
     }
 
     private func adjustDistance(by delta: Float) {

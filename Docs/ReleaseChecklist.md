@@ -3,19 +3,28 @@
 Goal, stated 2026-12-26: a free app on the App Store, with all its sources on GitHub,
 around the first week of January 2027. Findings below are from the same day.
 
-## Proposed scope
+It is also a demo, meant to raise interest, and perhaps to support a request to MIT for
+permission to include scmutils. Until there is written permission, no scmutils code goes
+in.
 
-Vision Pro only, with the Workbench and Projections tabs. Leave the Keyboard, Python,
-CSym, Runtime and Kelvin CAS tabs out of the release build. They are experiments, and
-Python and LispKit are about 150 MB of the 215 MB debug app. The Mac version can follow:
-it needs the App Sandbox, which is off for macOS today.
+## Scope
+
+Decided 2026-12-26: Vision Pro only, with the Workbench and Projections tabs. The Mac
+version waits; it needs the App Sandbox, which is off for macOS today.
+
+The `MorphoVuVision` target is the store version. It has the same bundle identifier as
+the full `MorphoVu` app, so only one of them can be installed on a device at a time. The
+files it takes from the `MorphoVu` folder are listed one by one, so a new file has to be
+added to the target on purpose. `MORPHOVU_STORE` is defined in it.
 
 ## Before submitting
 
-- [ ] Confirm the scope above
+- [x] Confirm the scope
+- [x] A target with only that scope (9.9 MB in Release for the simulator)
 - [ ] App icon: the icon set has no images, and visionOS needs a layered one
 - [ ] Release build on a real Vision Pro; check speed and the size of the immersive space
-- [ ] Privacy manifest (none yet), privacy policy page, support page
+- [x] Privacy manifest: no tracking, no data collected
+- [ ] Privacy policy page, support page
 - [ ] Screenshots, description, keywords, age rating
 - [ ] Notices for the included libraries, shown in the app or shipped with it
 

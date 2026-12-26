@@ -7,10 +7,6 @@
 
 import SwiftUI
 
-enum MorphoSceneWindowID {
-    static let scene3D = "scene3d"
-}
-
 @main
 struct MorphoVuApp: App {
     @State private var workbenchState = MorphoWorkbenchState()
@@ -31,39 +27,8 @@ struct MorphoVuApp: App {
 #endif
 
 #if os(visionOS)
-        WindowGroup("3-D Scene", id: MorphoSceneWindowID.scene3D) {
-            MorphoSceneWindowView()
-                .environment(workbenchState)
-        }
-        .windowStyle(.volumetric)
-        .defaultSize(width: 0.75, height: 0.75, depth: 0.75, in: .meters)
-
-        Window("Projections", id: ProjectionSceneID.volume) {
-            ProjectionSceneView()
-                .environment(projectionState)
-        }
-        .windowStyle(.volumetric)
-        .defaultSize(width: 1, height: 0.6, depth: 1, in: .meters)
-        .defaultWindowPlacement { _, context in
-            // Beside the controls: in front of them it would hide them, and behind
-            // them it would be hidden.
-            context.windows.first.map { WindowPlacement(.trailing($0)) } ?? WindowPlacement()
-        }
-
-        ImmersiveSpace(id: ProjectionSceneID.space) {
-            ProjectionSpaceView()
-                .environment(projectionState)
-        }
-        .immersionStyle(selection: immersionStyle, in: .mixed, .full)
+        WorkbenchSpatialScenes(state: workbenchState)
+        ProjectionSpatialScenes(state: projectionState)
 #endif
     }
-
-#if os(visionOS)
-    private var immersionStyle: Binding<any ImmersionStyle> {
-        Binding(
-            get: { projectionState.hidesRoom ? .full : .mixed },
-            set: { projectionState.hidesRoom = $0 is FullImmersionStyle }
-        )
-    }
-#endif
 }
