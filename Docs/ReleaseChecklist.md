@@ -32,10 +32,8 @@ added to the target on purpose. `MORPHOVU_STORE` is defined in it.
 
 - [x] DiffLangSwift is public since 2026-12-26: github.com/SinanKarasu/DiffLangSwift.
       It starts with one commit; the earlier history stays local
-- [ ] DiffLangSwift has no license file yet
-- [ ] ANTLRLanguageKit, LanguageWorkbench and JuliaCore, which DiffLangSwift needs, have
-      no repository. ANTLRLanguageKit and LanguageWorkbench also have uncommitted
-      changes, and LanguageWorkbench has no license file
+- [x] DiffLangSwift has the MIT license, and the packages it needs are public:
+      ANTLRLanguageKit, LanguageWorkbench and JuliaCore. It builds from clean clones
 - [ ] MathInputCore and SpatialInput have no repository
 - [ ] CPPSymEngine is public without a license file at the top
 - [ ] KelvinCAS, LispPadCore and ManifoldCore have local commits not yet pushed
