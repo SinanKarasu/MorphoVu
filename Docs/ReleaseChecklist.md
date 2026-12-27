@@ -34,13 +34,18 @@ added to the target on purpose. `MORPHOVU_STORE` is defined in it.
       It starts with one commit; the earlier history stays local
 - [x] DiffLangSwift has the MIT license, and the packages it needs are public:
       ANTLRLanguageKit, LanguageWorkbench and JuliaCore. It builds from clean clones
-- [ ] MathInputCore and SpatialInput have no repository
+- [x] SpatialInput is public, and ManifoldCore has the commits the app needs
+- [x] `MorphoVuVision.xcodeproj` holds only the store app and needs three packages, so it
+      can be built from a download; the README gives the folder layout.
+      `scripts/make_vision_project.py` makes it from the full project
 - [ ] CPPSymEngine is public without a license file at the top
-- [ ] KelvinCAS, LispPadCore and ManifoldCore have local commits not yet pushed
-- [ ] DrJitCore, ManifoldCore, MathInputCore, SpatialInput and TektonParsers have
-      uncommitted changes, and so does MorphoVu
-- [ ] Packages are found by local path, so a fresh clone does not build. Use package URLs
-      or document the folder layout, then try it from a clean clone
+
+Only the full development project still needs these:
+
+- [ ] MathInputCore has no repository
+- [ ] LispPadCore, swift-lispkit and swift-markdownkit have local commits not yet pushed
+- [ ] DrJitCore, ManifoldCore, MathInputCore, TektonParsers and MorphoVu have uncommitted
+      changes
 
 ## Licenses
 
