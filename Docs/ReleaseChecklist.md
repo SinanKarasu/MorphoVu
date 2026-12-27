@@ -38,7 +38,9 @@ added to the target on purpose. `MORPHOVU_STORE` is defined in it.
 - [x] `MorphoVuVision.xcodeproj` holds only the store app and needs three packages, so it
       can be built from a download; the README gives the folder layout.
       `scripts/make_vision_project.py` makes it from the full project
-- [ ] CPPSymEngine is public without a license file at the top
+- [x] CPPSymEngine has the MIT license, like SymEngine itself
+- [ ] CPPSymEngine needs the Boost headers from Homebrew, which the README says. Including
+      them in the package would remove that step
 
 Only the full development project still needs these:
 
