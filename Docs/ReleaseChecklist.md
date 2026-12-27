@@ -39,8 +39,7 @@ added to the target on purpose. `MORPHOVU_STORE` is defined in it.
       can be built from a download; the README gives the folder layout.
       `scripts/make_vision_project.py` makes it from the full project
 - [x] CPPSymEngine has the MIT license, like SymEngine itself
-- [ ] CPPSymEngine needs the Boost headers from Homebrew, which the README says. Including
-      them in the package would remove that step
+- [x] CPPSymEngine includes the Boost headers it needs, so Homebrew is not required
 
 Only the full development project still needs these:
 

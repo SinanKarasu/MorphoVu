@@ -12,14 +12,7 @@ drawing.
 
 ## Build it
 
-You need an Apple silicon Mac, Xcode with the visionOS SDK, and the Boost headers from
-[Homebrew](https://brew.sh):
-
-```sh
-brew install boost
-```
-
-The project finds its packages in folders next to
+You need Xcode with the visionOS SDK. The project finds its packages in folders next to
 it, so clone everything into this layout:
 
 ```sh
