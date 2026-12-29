@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Make MorphoVuVision.xcodeproj from the MorphoVuVision target of MorphoVu.xcodeproj.
+"""Make MorphoVuStore.xcodeproj from the MorphoVu target of MorphoVu.xcodeproj.
 
 Xcode refuses to open a project if any package folder is missing. The full project needs
-nine, some not published; this one needs three. Run it from anywhere after changing the
-MorphoVuVision target, and commit the result.
+nine, some not published; this one needs four. Run it from anywhere after changing the
+MorphoVu target, and commit the result.
 """
 import json, os, re, subprocess
 from pathlib import Path
@@ -11,7 +11,7 @@ from pathlib import Path
 os.chdir(Path(__file__).resolve().parents[1])
 d=json.loads(subprocess.check_output(['plutil','-convert','json','-o','-','MorphoVu.xcodeproj/project.pbxproj'])); o=d['objects']
 proj=o[d['rootObject']]
-keep=[t for t in proj['targets'] if o[t]['name']=='MorphoVuVision']; proj['targets']=keep
+keep=[t for t in proj['targets'] if o[t]['name']=='MorphoVu']; proj['targets']=keep
 ta=proj.get('attributes',{}).get('TargetAttributes',{}); [ta.pop(k) for k in list(ta) if k not in keep]
 used={o[x].get('package') for x in o[keep[0]]['packageProductDependencies']}
 proj['packageReferences']=[r for r in proj['packageReferences'] if r in used]
@@ -41,6 +41,6 @@ def w(v,i):
   if isinstance(v,dict): return '{\n'+''.join(f'{t}\t{q(k)} = {w(x,i+1)};\n' for k,x in v.items())+t+'}'
   if isinstance(v,list): return '(\n'+''.join(f'{t}\t{w(x,i+1)},\n' for x in v)+t+')'
   return q(v)
-os.makedirs('MorphoVuVision.xcodeproj',exist_ok=True)
-open('MorphoVuVision.xcodeproj/project.pbxproj','w').write('// !$*UTF8*$!\n'+w(d,0)+'\n')
+os.makedirs('MorphoVuStore.xcodeproj',exist_ok=True)
+open('MorphoVuStore.xcodeproj/project.pbxproj','w').write('// !$*UTF8*$!\n'+w(d,0)+'\n')
 print([o[t]['name'] for t in keep],[o[r]['relativePath'] for r in proj['packageReferences']],len(seen))

@@ -2,10 +2,10 @@
 set -euo pipefail
 
 MODE="${1:-run}"
-APP_NAME="MorphoVu"
-BUNDLE_ID="org.bozuk.MorphoVu"
+APP_NAME="MorphoVuLab"
+BUNDLE_ID="org.bozuk.MorphoVuLab"
 PROJECT_NAME="MorphoVu.xcodeproj"
-SCHEME="MorphoVu"
+SCHEME="MorphoVuLab"
 CONFIGURATION="Debug"
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

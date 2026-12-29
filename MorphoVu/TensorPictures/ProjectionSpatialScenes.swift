@@ -8,6 +8,7 @@ struct ProjectionSpatialScenes: Scene {
     var body: some Scene {
         Window("Projections", id: ProjectionSceneID.volume) {
             ProjectionSceneView().environment(state)
+                .preferredWindowClippingMargins(.all, 600)
         }
         .windowStyle(.volumetric)
         .defaultSize(width: 1, height: 0.6, depth: 1, in: .meters)

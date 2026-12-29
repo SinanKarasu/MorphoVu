@@ -21,17 +21,23 @@
 		A150000000000000000000021 /* DiffLangSwiftCore in Frameworks */ = {isa = PBXBuildFile; productRef = A150000000000000000000031 /* DiffLangSwiftCore */; };
 		A150000000000000000000022 /* DiffLangSymEngineAdapter in Frameworks */ = {isa = PBXBuildFile; productRef = A150000000000000000000032 /* DiffLangSymEngineAdapter */; };
 		A150000000000000000000023 /* ManifoldKit in Frameworks */ = {isa = PBXBuildFile; productRef = A150000000000000000000033 /* ManifoldKit */; };
+		A150000000000000000000024 /* MathInputCore in Frameworks */ = {isa = PBXBuildFile; productRef = A150000000000000000000034 /* MathInputCore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		F71EBAA62F7B181200FDC9C2 /* MorphoVu.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MorphoVu.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		A150000000000000000000001 /* MorphoVuVision.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MorphoVuVision.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F71EBAA62F7B181200FDC9C2 /* MorphoVuLab.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MorphoVuLab.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A150000000000000000000001 /* MorphoVu.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MorphoVu.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		A150000000000000000000002 /* Exceptions for "MorphoVu" folder in "MorphoVuVision" target */ = {
+		A150000000000000000000002 /* Exceptions for "MorphoVu" folder in "MorphoVu" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				MapEditor/MapEditorState.swift,
+				MapEditor/MapFormulaView.swift,
+				MapEditor/MapKeyboard.swift,
+				MapEditor/MapNotation.swift,
+				MapEditor/MapPanel.swift,
 				TensorPictures/ProjectionExample.swift,
 				TensorPictures/ProjectionLabState.swift,
 				TensorPictures/ProjectionLabView.swift,
@@ -43,7 +49,6 @@
 				TensorPictures/TorusInversion.swift,
 				Workbench/CurvatureControlView.swift,
 				Workbench/CurvatureVisualization.swift,
-				Workbench/FormulaPanel.swift,
 				Workbench/FormulaSolid.swift,
 				Workbench/MeshControlView.swift,
 				Workbench/MorphoGeometry.swift,
@@ -53,7 +58,7 @@
 				Workbench/MorphoWorkbenchState.swift,
 				Workbench/WorkbenchSpatialScenes.swift,
 			);
-			target = A150000000000000000000004 /* MorphoVuVision */;
+			target = A150000000000000000000004 /* MorphoVu */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -61,14 +66,14 @@
 		F71EBAA82F7B181200FDC9C2 /* MorphoVu */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				A150000000000000000000002 /* Exceptions for "MorphoVu" folder in "MorphoVuVision" target */,
+				A150000000000000000000002 /* Exceptions for "MorphoVu" folder in "MorphoVu" target */,
 			);
 			path = MorphoVu;
 			sourceTree = "<group>";
 		};
-		A150000000000000000000003 /* MorphoVuVision */ = {
+		A150000000000000000000003 /* MorphoVuStore */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = MorphoVuVision;
+			path = MorphoVuStore;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -99,6 +104,7 @@
 				A150000000000000000000021 /* DiffLangSwiftCore in Frameworks */,
 				A150000000000000000000022 /* DiffLangSymEngineAdapter in Frameworks */,
 				A150000000000000000000023 /* ManifoldKit in Frameworks */,
+				A150000000000000000000024 /* MathInputCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -110,15 +116,15 @@
 			children = (
 				F71EBAA72F7B181200FDC9C2 /* Products */,
 				F71EBAA82F7B181200FDC9C2 /* MorphoVu */,
-				A150000000000000000000003 /* MorphoVuVision */,
+				A150000000000000000000003 /* MorphoVuStore */,
 			);
 			sourceTree = "<group>";
 		};
 		F71EBAA72F7B181200FDC9C2 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				F71EBAA62F7B181200FDC9C2 /* MorphoVu.app */,
-				A150000000000000000000001 /* MorphoVuVision.app */,
+				F71EBAA62F7B181200FDC9C2 /* MorphoVuLab.app */,
+				A150000000000000000000001 /* MorphoVu.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -126,9 +132,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		F71EBAA52F7B181200FDC9C2 /* MorphoVu */ = {
+		F71EBAA52F7B181200FDC9C2 /* MorphoVuLab */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = F71EBAC72F7B181300FDC9C2 /* Build configuration list for PBXNativeTarget "MorphoVu" */;
+			buildConfigurationList = F71EBAC72F7B181300FDC9C2 /* Build configuration list for PBXNativeTarget "MorphoVuLab" */;
 			buildPhases = (
 				F71EBAA22F7B181200FDC9C2 /* Sources */,
 				F71EBAA32F7B181200FDC9C2 /* Frameworks */,
@@ -142,7 +148,7 @@
 			fileSystemSynchronizedGroups = (
 				F71EBAA82F7B181200FDC9C2 /* MorphoVu */,
 			);
-			name = MorphoVu;
+			name = MorphoVuLab;
 			packageProductDependencies = (
 				D5A110000000000000000002 /* SpatialInputRealityKit */,
 				C10000000000000000000003 /* MathInputCore */,
@@ -155,13 +161,13 @@
 				F7FD14402FEDC217002F7E48 /* TektonParsers */,
 				B30000000000000000000015 /* KelvinGUI */,
 			);
-			productName = MorphoVu;
-			productReference = F71EBAA62F7B181200FDC9C2 /* MorphoVu.app */;
+			productName = MorphoVuLab;
+			productReference = F71EBAA62F7B181200FDC9C2 /* MorphoVuLab.app */;
 			productType = "com.apple.product-type.application";
 		};
-		A150000000000000000000004 /* MorphoVuVision */ = {
+		A150000000000000000000004 /* MorphoVu */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A150000000000000000000008 /* Build configuration list for PBXNativeTarget "MorphoVuVision" */;
+			buildConfigurationList = A150000000000000000000008 /* Build configuration list for PBXNativeTarget "MorphoVu" */;
 			buildPhases = (
 				A150000000000000000000005 /* Sources */,
 				A150000000000000000000006 /* Frameworks */,
@@ -172,17 +178,18 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				A150000000000000000000003 /* MorphoVuVision */,
+				A150000000000000000000003 /* MorphoVuStore */,
 			);
-			name = MorphoVuVision;
+			name = MorphoVu;
 			packageProductDependencies = (
 				A150000000000000000000030 /* SpatialInputRealityKit */,
 				A150000000000000000000031 /* DiffLangSwiftCore */,
 				A150000000000000000000032 /* DiffLangSymEngineAdapter */,
 				A150000000000000000000033 /* ManifoldKit */,
+				A150000000000000000000034 /* MathInputCore */,
 			);
-			productName = MorphoVuVision;
-			productReference = A150000000000000000000001 /* MorphoVuVision.app */;
+			productName = MorphoVu;
+			productReference = A150000000000000000000001 /* MorphoVu.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -225,8 +232,8 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				F71EBAA52F7B181200FDC9C2 /* MorphoVu */,
-				A150000000000000000000004 /* MorphoVuVision */,
+				F71EBAA52F7B181200FDC9C2 /* MorphoVuLab */,
+				A150000000000000000000004 /* MorphoVu */,
 			);
 		};
 /* End PBXProject section */
@@ -420,8 +427,8 @@
 				"ENABLE_USER_SELECTED_FILES[sdk=macosx*]" = NO;
 				"EXCLUDED_ARCHS[sdk=xrsimulator*]" = x86_64;
 				GENERATE_INFOPLIST_FILE = YES;
-				"INFOPLIST_KEY_NSAccessoryTrackingUsageDescription[sdk=xros*]" = "Track a spatial stylus to select points on mathematical surfaces.";
-				"INFOPLIST_KEY_NSAccessoryTrackingUsageDescription[sdk=xrsimulator*]" = "Track a spatial stylus to select points on mathematical surfaces.";
+				INFOPLIST_KEY_CFBundleDisplayName = "MorphoVu Lab";
+				INFOPLIST_KEY_NSAccessoryTrackingUsageDescription = "Track a spatial stylus to select points on mathematical surfaces.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=xros*]" = YES;
@@ -439,7 +446,8 @@
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.4;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.bozuk.MorphoVu;
+				PRODUCT_BUNDLE_IDENTIFIER = org.bozuk.MorphoVuLab;
+				PRODUCT_MODULE_NAME = MorphoVu;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PYTHON_RUNTIME_ROOT = "$(SRCROOT)/../../Packages/PythonRuntime";
 				REGISTER_APP_GROUPS = YES;
@@ -472,8 +480,8 @@
 				ENABLE_USER_SELECTED_FILES = readonly;
 				"EXCLUDED_ARCHS[sdk=xrsimulator*]" = x86_64;
 				GENERATE_INFOPLIST_FILE = YES;
-				"INFOPLIST_KEY_NSAccessoryTrackingUsageDescription[sdk=xros*]" = "Track a spatial stylus to select points on mathematical surfaces.";
-				"INFOPLIST_KEY_NSAccessoryTrackingUsageDescription[sdk=xrsimulator*]" = "Track a spatial stylus to select points on mathematical surfaces.";
+				INFOPLIST_KEY_CFBundleDisplayName = "MorphoVu Lab";
+				INFOPLIST_KEY_NSAccessoryTrackingUsageDescription = "Track a spatial stylus to select points on mathematical surfaces.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=xros*]" = YES;
@@ -491,7 +499,8 @@
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.4;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.bozuk.MorphoVu;
+				PRODUCT_BUNDLE_IDENTIFIER = org.bozuk.MorphoVuLab;
+				PRODUCT_MODULE_NAME = MorphoVu;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PYTHON_RUNTIME_ROOT = "$(SRCROOT)/../../Packages/PythonRuntime";
 				REGISTER_APP_GROUPS = YES;
@@ -518,17 +527,22 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 4HVP45GV3U;
 				"EXCLUDED_ARCHS[sdk=xrsimulator*]" = x86_64;
+				"ENABLE_APP_SANDBOX[sdk=macosx*]" = YES;
+				"ENABLE_HARDENED_RUNTIME[sdk=macosx*]" = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = MorphoVu;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
 				INFOPLIST_KEY_NSAccessoryTrackingUsageDescription = "Track a spatial stylus to select points on mathematical surfaces.";
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=xr*]" = YES;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 26.4;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = org.bozuk.MorphoVu;
+				PRODUCT_MODULE_NAME = MorphoVuStore;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = xros;
-				SUPPORTED_PLATFORMS = "xros xrsimulator";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "macosx xros xrsimulator";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) MORPHOVU_STORE";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
@@ -550,17 +564,22 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 4HVP45GV3U;
 				"EXCLUDED_ARCHS[sdk=xrsimulator*]" = x86_64;
+				"ENABLE_APP_SANDBOX[sdk=macosx*]" = YES;
+				"ENABLE_HARDENED_RUNTIME[sdk=macosx*]" = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = MorphoVu;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
 				INFOPLIST_KEY_NSAccessoryTrackingUsageDescription = "Track a spatial stylus to select points on mathematical surfaces.";
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=xr*]" = YES;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 26.4;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = org.bozuk.MorphoVu;
+				PRODUCT_MODULE_NAME = MorphoVuStore;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = xros;
-				SUPPORTED_PLATFORMS = "xros xrsimulator";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "macosx xros xrsimulator";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) MORPHOVU_STORE";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
@@ -585,7 +604,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		F71EBAC72F7B181300FDC9C2 /* Build configuration list for PBXNativeTarget "MorphoVu" */ = {
+		F71EBAC72F7B181300FDC9C2 /* Build configuration list for PBXNativeTarget "MorphoVuLab" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				F71EBAC82F7B181300FDC9C2 /* Debug */,
@@ -594,7 +613,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		A150000000000000000000008 /* Build configuration list for PBXNativeTarget "MorphoVuVision" */ = {
+		A150000000000000000000008 /* Build configuration list for PBXNativeTarget "MorphoVu" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A150000000000000000000009 /* Debug */,
@@ -714,6 +733,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = F7FD143C2FEDC1F6002F7E48 /* XCLocalSwiftPackageReference "../../Packages/ManifoldCore" */;
 			productName = ManifoldKit;
+		};
+		A150000000000000000000034 /* MathInputCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C10000000000000000000002 /* XCLocalSwiftPackageReference "../../Packages/MathInputCore" */;
+			productName = MathInputCore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

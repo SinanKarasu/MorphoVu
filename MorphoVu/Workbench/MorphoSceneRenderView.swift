@@ -24,6 +24,10 @@ struct MorphoSceneRenderView: View {
     @State private var distance: Float = 4.1
     @State private var dragStartOrbit: OrbitState?
     @State private var sceneController = MorphoSceneController()
+#if os(visionOS)
+    /// The vertex nearest to the last tap.
+    @State private var markedVertex: Int?
+#endif
 
     private var palette: MorphoTheme.Palette {
         MorphoTheme.palette(for: colorScheme)
@@ -55,9 +59,11 @@ struct MorphoSceneRenderView: View {
         .onDisappear { probe.stop() }
         .onChange(of: nativeManipulation) { _, _ in syncManipulation() }
 #if os(visionOS)
+        .simultaneousGesture(SpatialTapGesture().targetedToAnyEntity().onEnded { value in
+            mark(value.convert(value.location3D, from: .local, to: sceneController.modelEntity))
+        })
         .ornament(attachmentAnchor: .scene(.bottomFront)) { volumeControls }
 #else
-        .overlay(alignment: .bottomLeading) { SpatialProbeReadout(probe).padding() }
 #if os(macOS)
         .onScrollWheel { event in
             adjustDistance(by: Float(event.deltaY) * 0.08)
@@ -96,8 +102,11 @@ struct MorphoSceneRenderView: View {
                 Text(state.shape.title).font(.headline)
                 Toggle("Grab", systemImage: "hand.pinch", isOn: $nativeManipulation)
                     .toggleStyle(.button)
+                Button("Put Back", systemImage: "arrow.counterclockwise", action: putBack)
                 if state.isBuilding { ProgressView() }
             }
+            .fixedSize()
+            markedPoint
             legend
             // Of no interest without a stylus.
             if probe.accessory.latestSample != nil || probe.selectedPoint != nil {
@@ -108,16 +117,73 @@ struct MorphoSceneRenderView: View {
         .glassBackgroundEffect()
     }
 
+    @ViewBuilder
+    private var markedPoint: some View {
+        if let markedVertex, let mesh = state.meshData, mesh.positions.indices.contains(markedVertex) {
+            let point = mesh.positions[markedVertex]
+            VStack(spacing: 4) {
+                Text(String(format: "(%.3f, %.3f, %.3f)", point.x, point.y, point.z))
+                if let field = state.curvatureField, field.gaussian.indices.contains(markedVertex) {
+                    Text(String(format: "Gaussian %.3f   Mean %.3f", field.gaussian[markedVertex], field.mean[markedVertex]))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .font(.callout.monospacedDigit())
+        } else {
+            Text("Pinch and drag to move or turn it. Both hands resize it.\nTap a point to read its curvature.")
+                .multilineTextAlignment(.center)
+                .font(.callout).foregroundStyle(.secondary)
+        }
+    }
+
+    /// Marks the vertex next to a point in the model's own coordinates.
+    private func mark(_ point: SIMD3<Float>) {
+        guard let positions = state.meshData?.positions,
+              let nearest = positions.indices.min(by: {
+                  simd_distance_squared(positions[$0], point) < simd_distance_squared(positions[$1], point)
+              }) else { return }
+        markedVertex = nearest
+        let marker = sceneController.marker
+        marker.position = positions[nearest]
+        // The same size in the room, whatever the scale of the model.
+        marker.scale = SIMD3(repeating: 1 / max(sceneController.modelEntity.scale.x, 1e-6))
+        sceneController.modelEntity.addChild(marker)
+    }
+
+    private func unmark() {
+        markedVertex = nil
+        sceneController.marker.removeFromParent()
+    }
+
+    private func putBack() {
+        guard let positions = state.meshData?.positions, let home = fittedTransform(positions) else { return }
+        sceneController.modelEntity.move(to: home, relativeTo: sceneController.pivotEntity, duration: 0.4)
+    }
+
+    /// Hands and taps have to meet the surface itself, not a box around it: a torus can
+    /// then be taken by its ring, and a tap goes through the hole.
+    private func makeSurfaceTouchable(revision: Int) {
+        guard let mesh = sceneController.modelEntity.model?.mesh else { return }
+        Task {
+            guard let shape = try? await ShapeResource.generateStaticMesh(from: mesh),
+                  state.buildRevision == revision else { return }
+            sceneController.modelEntity.components.set(CollisionComponent(shapes: [shape]))
+        }
+    }
+
     /// Centers a new solid in the volume and scales it to fit. The model is scaled and
     /// not the pivot, which also carries the anchors of a tracked stylus.
     private func fitToVolume(_ positions: [SIMD3<Float>]) {
-        guard let first = positions.first else { return }
+        if let home = fittedTransform(positions) { sceneController.modelEntity.transform = home }
+    }
+
+    private func fittedTransform(_ positions: [SIMD3<Float>]) -> Transform? {
+        guard let first = positions.first else { return nil }
         let (low, high) = positions.reduce((first, first)) { (simd_min($0.0, $1), simd_max($0.1, $1)) }
         let center = (low + high) / 2
         let radius = positions.reduce(Float(0)) { max($0, simd_distance($1, center)) }
         let scale = radius > 0 ? 0.28 / radius : 1
-        sceneController.modelEntity.transform = Transform(
-            scale: SIMD3(repeating: scale), translation: -scale * center)
+        return Transform(scale: SIMD3(repeating: scale), translation: -scale * center)
     }
 #endif
 
@@ -196,11 +262,18 @@ struct MorphoSceneRenderView: View {
         )
 
 #if os(visionOS)
-        if sceneController.renderedRevision != state.buildRevision { fitToVolume(mesh.positions) }
+        let isNew = sceneController.renderedRevision != state.buildRevision
+        if isNew {
+            fitToVolume(mesh.positions)
+            unmark()
+        }
 #endif
         probe.surface = .init(positions: mesh.positions, indices: mesh.indices)
         probe.model = sceneController.modelEntity
         syncManipulation()
+#if os(visionOS)
+        if isNew { makeSurfaceTouchable(revision: state.buildRevision) }
+#endif
         sceneController.renderedRevision = state.buildRevision
         sceneController.renderedCurvatureRevision = curvatureRevision
     }
@@ -251,6 +324,7 @@ struct MorphoSceneRenderView: View {
 private final class MorphoSceneController {
     let pivotEntity = Entity()
     let modelEntity = ModelEntity()
+    let marker = ModelEntity(mesh: .generateSphere(radius: 0.005), materials: [UnlitMaterial(color: .white)])
     var isAttached = false
     var renderedRevision = -1
     var renderedCurvatureRevision = -1

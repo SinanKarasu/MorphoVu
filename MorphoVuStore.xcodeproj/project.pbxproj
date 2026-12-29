@@ -21,8 +21,12 @@
 			isa = PBXBuildFile;
 			productRef = A150000000000000000000033;
 		};
+		A150000000000000000000024 = {
+			isa = PBXBuildFile;
+			productRef = A150000000000000000000034;
+		};
 		A150000000000000000000001 = {
-			path = MorphoVuVision.app;
+			path = MorphoVu.app;
 			isa = PBXFileReference;
 			includeInIndex = 0;
 			explicitFileType = wrapper.application;
@@ -31,6 +35,11 @@
 		A150000000000000000000002 = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				MapEditor/MapEditorState.swift,
+				MapEditor/MapFormulaView.swift,
+				MapEditor/MapKeyboard.swift,
+				MapEditor/MapNotation.swift,
+				MapEditor/MapPanel.swift,
 				TensorPictures/ProjectionExample.swift,
 				TensorPictures/ProjectionLabState.swift,
 				TensorPictures/ProjectionLabView.swift,
@@ -42,7 +51,6 @@
 				TensorPictures/TorusInversion.swift,
 				Workbench/CurvatureControlView.swift,
 				Workbench/CurvatureVisualization.swift,
-				Workbench/FormulaPanel.swift,
 				Workbench/FormulaSolid.swift,
 				Workbench/MeshControlView.swift,
 				Workbench/MorphoGeometry.swift,
@@ -56,7 +64,7 @@
 		};
 		A150000000000000000000003 = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = MorphoVuVision;
+			path = MorphoVuStore;
 			sourceTree = "<group>";
 		};
 		F71EBAA82F7B181200FDC9C2 = {
@@ -75,6 +83,7 @@
 				A150000000000000000000021,
 				A150000000000000000000022,
 				A150000000000000000000023,
+				A150000000000000000000024,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -106,8 +115,9 @@
 				A150000000000000000000031,
 				A150000000000000000000032,
 				A150000000000000000000033,
+				A150000000000000000000034,
 			);
-			productName = MorphoVuVision;
+			productName = MorphoVu;
 			isa = PBXNativeTarget;
 			fileSystemSynchronizedGroups = (
 				A150000000000000000000003,
@@ -117,7 +127,7 @@
 				A150000000000000000000006,
 				A150000000000000000000007,
 			);
-			name = MorphoVuVision;
+			name = MorphoVu;
 			buildRules = (
 			);
 		};
@@ -125,6 +135,7 @@
 			buildConfigurationList = F71EBAA12F7B181100FDC9C2;
 			packageReferences = (
 				D5A110000000000000000001,
+				C10000000000000000000002,
 				D1FF00000000000000000001,
 				F7FD143C2FEDC1F6002F7E48,
 			);
@@ -171,29 +182,34 @@
 			buildSettings = {
 				MARKETING_VERSION = 1.0;
 				DEVELOPMENT_TEAM = 4HVP45GV3U;
-				SUPPORTED_PLATFORMS = "xros xrsimulator";
-				PRODUCT_BUNDLE_IDENTIFIER = org.bozuk.MorphoVu;
-				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				PRODUCT_MODULE_NAME = MorphoVuStore;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				"ENABLE_APP_SANDBOX[sdk=macosx*]" = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_KEY_CFBundleDisplayName = MorphoVu;
+				MACOSX_DEPLOYMENT_TARGET = 26.4;
+				PRODUCT_BUNDLE_IDENTIFIER = org.bozuk.MorphoVu;
+				SUPPORTED_PLATFORMS = "macosx xros xrsimulator";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) MORPHOVU_STORE";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_OBJC_INTEROP_MODE = objcxx;
 				TARGETED_DEVICE_FAMILY = 7;
 				CODE_SIGN_STYLE = Automatic;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				"ENABLE_HARDENED_RUNTIME[sdk=macosx*]" = YES;
 				"EXCLUDED_ARCHS[sdk=xrsimulator*]" = x86_64;
-				SDKROOT = xros;
+				SDKROOT = auto;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				XROS_DEPLOYMENT_TARGET = 26.4;
 				SWIFT_VERSION = 5.0;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				SWIFT_EMIT_LOC_STRINGS = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=xr*]" = YES;
 				INFOPLIST_KEY_NSAccessoryTrackingUsageDescription = "Track a spatial stylus to select points on mathematical surfaces.";
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 			};
 			name = Debug;
@@ -203,29 +219,34 @@
 			buildSettings = {
 				MARKETING_VERSION = 1.0;
 				DEVELOPMENT_TEAM = 4HVP45GV3U;
-				SUPPORTED_PLATFORMS = "xros xrsimulator";
-				PRODUCT_BUNDLE_IDENTIFIER = org.bozuk.MorphoVu;
-				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				PRODUCT_MODULE_NAME = MorphoVuStore;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				"ENABLE_APP_SANDBOX[sdk=macosx*]" = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_KEY_CFBundleDisplayName = MorphoVu;
+				MACOSX_DEPLOYMENT_TARGET = 26.4;
+				PRODUCT_BUNDLE_IDENTIFIER = org.bozuk.MorphoVu;
+				SUPPORTED_PLATFORMS = "macosx xros xrsimulator";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) MORPHOVU_STORE";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_OBJC_INTEROP_MODE = objcxx;
 				TARGETED_DEVICE_FAMILY = 7;
 				CODE_SIGN_STYLE = Automatic;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				"ENABLE_HARDENED_RUNTIME[sdk=macosx*]" = YES;
 				"EXCLUDED_ARCHS[sdk=xrsimulator*]" = x86_64;
-				SDKROOT = xros;
+				SDKROOT = auto;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				XROS_DEPLOYMENT_TARGET = 26.4;
 				SWIFT_VERSION = 5.0;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				SWIFT_EMIT_LOC_STRINGS = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=xr*]" = YES;
 				INFOPLIST_KEY_NSAccessoryTrackingUsageDescription = "Track a spatial stylus to select points on mathematical surfaces.";
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 			};
 			name = Release;
@@ -364,6 +385,10 @@
 				F71EBAC62F7B181300FDC9C2,
 			);
 		};
+		C10000000000000000000002 = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Packages/MathInputCore;
+		};
 		D1FF00000000000000000001 = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../DiffLangSwift;
@@ -395,6 +420,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = F7FD143C2FEDC1F6002F7E48;
 			productName = ManifoldKit;
+		};
+		A150000000000000000000034 = {
+			isa = XCSwiftPackageProductDependency;
+			package = C10000000000000000000002;
+			productName = MathInputCore;
 		};
 	};
 	rootObject = F71EBA9E2F7B181100FDC9C2;

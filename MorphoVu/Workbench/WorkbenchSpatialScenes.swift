@@ -12,6 +12,8 @@ struct WorkbenchSpatialScenes: Scene {
     var body: some Scene {
         Window("3-D Scene", id: MorphoSceneWindowID.scene3D) {
             MorphoSceneRenderView(state: state)
+                // Otherwise a solid that is moved by hand is cut off where the volume ends.
+                .preferredWindowClippingMargins(.all, 600)
         }
         .windowStyle(.volumetric)
         .defaultSize(width: 0.75, height: 0.75, depth: 0.75, in: .meters)

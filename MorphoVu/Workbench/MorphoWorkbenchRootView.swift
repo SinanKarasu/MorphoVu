@@ -4,6 +4,7 @@ import ManifoldKit
 struct MorphoWorkbenchRootView: View {
     @Environment(MorphoWorkbenchState.self) private var state
     @Environment(\.colorScheme) private var colorScheme
+    @State private var mapEditor = MapEditorState()
 #if os(visionOS)
     @Environment(\.openWindow) private var openWindow
 #endif
@@ -24,24 +25,19 @@ struct MorphoWorkbenchRootView: View {
     private var macOSLayout: some View {
         HSplitView {
             sidebar
-                .frame(minWidth: 260, idealWidth: 300, maxWidth: 340)
+                .frame(minWidth: 300, idealWidth: 340, maxWidth: 400)
 
             VStack(spacing: 18) {
                 scenePanel
-                bottomPanelRow
+#if !MORPHOVU_STORE
+                structurePanel
+                    .frame(maxHeight: 260)
+#endif
             }
-            .frame(minWidth: 640)
+            .padding(18)
+            .frame(minWidth: 560, minHeight: 480)
         }
-        .padding(18)
         .background(shellBackground)
-    }
-
-    private var bottomPanelRow: some View {
-        HStack(alignment: .top, spacing: 18) {
-            statsPanel
-                .frame(maxWidth: 320)
-            structurePanel
-        }
     }
 #endif
 
@@ -50,8 +46,8 @@ struct MorphoWorkbenchRootView: View {
             VStack(alignment: .leading, spacing: 18) {
                 headerCard
                 sceneLaunchPanel
-                shapePanel
                 formulaPanel
+                shapePanel
                 statsPanel
 #if !MORPHOVU_STORE
                 structurePanel
@@ -60,6 +56,13 @@ struct MorphoWorkbenchRootView: View {
             .padding(20)
         }
         .background(shellBackground)
+#if os(visionOS)
+        .ornament(visibility: mapEditor.focus == nil ? .hidden : .visible,
+                  attachmentAnchor: .scene(.bottom), contentAlignment: .top) {
+            MapKeyboard(editor: mapEditor) { state.build(mapEditor) }
+                .glassBackgroundEffect()
+        }
+#endif
     }
 
     private var shellBackground: some View {
@@ -75,7 +78,7 @@ struct MorphoWorkbenchRootView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("MorphoVu Workbench")
                 .font(.largeTitle.bold())
-            Text("Choose a shape or enter a formula, and see its curvature in color.")
+            Text("Choose a shape or enter a map, and see its curvature in color.")
                 .foregroundStyle(palette.secondaryInk)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -84,17 +87,21 @@ struct MorphoWorkbenchRootView: View {
     }
 
 #if os(macOS)
+    /// Scrolls, so that a small window hides nothing.
     private var sidebar: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            headerCard
-            formulaPanel
-            presetPanel
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                formulaPanel
+                shapePanel
+                statsPanel
+            }
+            .padding(18)
         }
     }
 #endif
 
     private var formulaPanel: some View {
-        FormulaPanel(state: state)
+        MapPanel(state: state, editor: mapEditor)
             .padding(20)
             .background(panelTintBackground)
     }
@@ -122,41 +129,6 @@ struct MorphoWorkbenchRootView: View {
         .background(panelTintBackground)
     }
 
-#if os(macOS)
-    private var presetPanel: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("Shapes")
-                .font(.title3.bold())
-
-            List(selection: selectedPresetBinding) {
-                ForEach(state.groupedPresets, id: \.0.id) { group, presets in
-                    Section(group.title) {
-                        ForEach(presets, id: \.id) { preset in
-                            Label {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(preset.title)
-                                    Text(preset.summary)
-                                        .font(.caption)
-                                        .foregroundStyle(palette.secondaryInk)
-                                }
-                                .padding(.vertical, 4)
-                            } icon: {
-                                Image(systemName: preset.symbolName)
-                            }
-                            .tag(preset)
-                        }
-                    }
-                }
-            }
-            .listStyle(.sidebar)
-            .scrollContentBackground(.hidden)
-            .background(Color.clear)
-        }
-        .padding(20)
-        .background(panelTintBackground)
-    }
-#endif
-
     private var scenePanel: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
@@ -176,7 +148,7 @@ struct MorphoWorkbenchRootView: View {
             }
 
             MorphoSceneRenderView(state: state)
-                .frame(minHeight: 520)
+                .frame(minHeight: 240)
                 .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         }
         .padding(22)
@@ -255,7 +227,7 @@ struct MorphoWorkbenchRootView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(18)
             }
-            .frame(minHeight: 240)
+            .frame(minHeight: 100)
             .background(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .fill(palette.outputPanel)

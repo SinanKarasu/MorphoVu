@@ -7,7 +7,7 @@ TEST="$1"
 shift
 DERIVED="${DERIVED_DATA:-$ROOT/build/LocalPackages}"
 PRODUCTS="$DERIVED/Build/Products/Debug"
-APP="$PRODUCTS/MorphoVu.app/Contents"
+APP="$PRODUCTS/MorphoVuLab.app/Contents"
 OUT="$(mktemp -d)"
 trap 'rm -rf "$OUT"' EXIT
 
@@ -23,7 +23,7 @@ done < <(find "$DERIVED/SourcePackages/checkouts" -path '*/Sources/*/module.modu
 swiftc -parse-as-library -swift-version 5 -cxx-interoperability-mode=default \
   -module-cache-path "$OUT/cache" -target "$(uname -m)-apple-macos26.4" \
   -I "$PRODUCTS" -F "$PRODUCTS" -F "$PRODUCTS/PackageFrameworks" "${MAPS[@]}" \
-  "$ROOT/scripts/$TEST.swift" "$APP/MacOS/MorphoVu.debug.dylib" \
+  "$ROOT/scripts/$TEST.swift" "$APP/MacOS/MorphoVuLab.debug.dylib" \
   -Xlinker -rpath -Xlinker "$APP/MacOS" -Xlinker -rpath -Xlinker "$APP/Frameworks" \
   -Xlinker -rpath -Xlinker "$PRODUCTS/PackageFrameworks" \
   -o "$OUT/$TEST"

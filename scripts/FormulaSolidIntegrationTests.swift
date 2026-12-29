@@ -26,8 +26,8 @@ struct FormulaSolidIntegrationTests {
         // Reversing a parameter flips the normal; the solid must not turn inside out.
         try requireVolume("[u, -v, 0]", ("0", "1"), ("0", "1"), "0.2", expected: 0.2, tolerance: 1e-6)
 
-        for example in FormulaExample.allCases {
-            let solid = try FormulaSolid(example.draft.input()).makeSolid(segments: 96)
+        for example in MapExample.allCases {
+            let solid = try FormulaSolid(MapEditorState(example).input()).makeSolid(segments: 96)
             require(solid.isValid && solid.volume > 0, "\(example.title) must be a solid")
         }
 
@@ -45,13 +45,22 @@ struct FormulaSolidIntegrationTests {
         requireFailure("x", ("0", "one"), ("0", "1"), "1") { $0 as? FormulaSolidError == .notANumber("one") }
         requireFailure("x + q", ("0", "1"), ("0", "1"), "0.1") { "\($0)".contains("q") }
 
+        // A unit sphere has Gaussian and mean curvature 1.
+        guard let mesh = Solid.sphere(radius: 1, segments: 64).meshData(includingCurvature: true, curvatureRefinement: 1),
+              let field = MeshCurvatureField(mesh: mesh) else { fatalError("the sphere has no curvature") }
+        for values in [field.gaussian, field.mean] {
+            let average = values.reduce(0, +) / Float(values.count)
+            print("unit sphere: average curvature \(average)")
+            require(abs(average - 1) < 0.03, "a unit sphere must have curvature 1")
+        }
+
         await testWorkbenchState()
         print("Formula solid integration tests passed")
     }
 
     private static func testWorkbenchState() async {
         let state = MorphoWorkbenchState()
-        let saddle = try! FormulaExample.saddle.draft.input()
+        let saddle = try! MapEditorState(.saddle).input()
         state.build(saddle)
         await finish(state)
         require(state.builtFormula == saddle && state.lastError == nil, "the saddle must be built")
@@ -66,7 +75,7 @@ struct FormulaSolidIntegrationTests {
         require(state.solid.volume == volume && state.builtFormula == saddle, "the previous solid must remain")
 
         // A preset chosen during a formula build wins.
-        state.build(try! FormulaExample.torus.draft.input())
+        state.build(try! MapEditorState(.torus).input())
         state.selectedPreset = .cube
         await finish(state)
         try? await Task.sleep(for: .seconds(1))

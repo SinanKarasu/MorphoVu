@@ -12,16 +12,32 @@ in.
 Decided 2026-12-26: Vision Pro only, with the Workbench and Projections tabs. The Mac
 version waits; it needs the App Sandbox, which is off for macOS today.
 
-The `MorphoVuVision` target is the store version. It has the same bundle identifier as
-the full `MorphoVu` app, so only one of them can be installed on a device at a time. The
+2026-12-28: work on the Mac version began. The `MorphoVu` target now also builds for
+macOS: the same two tabs, App Sandbox and hardened runtime on. The full app stays
+a development tool, because it carries the experiments and turns the sandbox off. The Vision
+Pro icon is in `Assets.xcassets`; the Mac icon is `MorphoVuStore/AppIcon.icon`, made from
+the same three layers.
+
+Same day, names settled: the released app is MorphoVu everywhere. The full app is
+MorphoVu Lab, target `MorphoVuLab`, with its own bundle identifier `org.bozuk.MorphoVuLab`,
+so both can be installed together. The store files are in `MorphoVuStore`.
+
+The `MorphoVu` target is the store version. The
 files it takes from the `MorphoVu` folder are listed one by one, so a new file has to be
 added to the target on purpose. `MORPHOVU_STORE` is defined in it.
+
+## Entering maps
+
+2026-12-28: the formula field became a map editor with its own keyboard, and models can be
+moved by hand on Vision Pro. See `MapEditor.md`. The store app therefore needs a fourth
+package, MathInputCore, which has to be published before a fresh download builds again.
+DiffLangSwift needs its branch `maps-from-charts` for the same reason.
 
 ## Before submitting
 
 - [x] Confirm the scope
 - [x] A target with only that scope (9.9 MB in Release for the simulator)
-- [ ] App icon: the icon set has no images, and visionOS needs a layered one
+- [x] App icon: three layers for visionOS, and an Icon Composer file for the Mac
 - [ ] Release build on a real Vision Pro; check speed and the size of the immersive space
 - [x] Privacy manifest: no tracking, no data collected
 - [ ] Privacy policy page, support page
@@ -35,9 +51,9 @@ added to the target on purpose. `MORPHOVU_STORE` is defined in it.
 - [x] DiffLangSwift has the MIT license, and the packages it needs are public:
       ANTLRLanguageKit, LanguageWorkbench and JuliaCore. It builds from clean clones
 - [x] SpatialInput is public, and ManifoldCore has the commits the app needs
-- [x] `MorphoVuVision.xcodeproj` holds only the store app and needs three packages, so it
+- [x] `MorphoVuStore.xcodeproj` holds only the store app and needs four packages, so it
       can be built from a download; the README gives the folder layout.
-      `scripts/make_vision_project.py` makes it from the full project
+      `scripts/make_store_project.py` makes it from the full project
 - [x] CPPSymEngine has the MIT license, like SymEngine itself
 - [x] CPPSymEngine includes the Boost headers it needs, so Homebrew is not required
 

@@ -265,7 +265,8 @@ nonisolated struct MeshCurvatureField: Equatable, Sendable {
     init?(mesh: MeshData) {
         guard mesh.hasCurvature else { return nil }
         gaussian = mesh.gaussianCurvature
-        mean = mesh.meanCurvature
+        // Manifold gives κ₁ + κ₂. Gray, like most books, calls half of that the mean curvature.
+        mean = mesh.meanCurvature.map { $0 / 2 }
         maxDihedralAngles = mesh.maxDihedralAngles
     }
 }

@@ -152,6 +152,10 @@ struct ProjectionSceneView: View {
     @State private var yaw: Float = 0.3
     @State private var pitch: Float = 0.55
     @State private var dragStart: (yaw: Float, pitch: Float)?
+#if os(visionOS)
+    /// What the hands move. The picture inside keeps its own place and scale.
+    @State private var handle = Entity()
+#endif
 
     var body: some View {
         let diagram = state.diagram
@@ -165,21 +169,42 @@ struct ProjectionSceneView: View {
             picture.root.scale = SIMD3(repeating: 0.48 / reach)
             picture.root.orientation = simd_quatf(angle: .pi / 6, axis: [1, 0, 0])
             picture.root.position = [0, -0.04, -0.04]
+            handle.addChild(picture.root)
+            content.add(handle)
 #else
             content.camera = .virtual
             content.add(makeStudioLights())
             turn()
-#endif
             content.add(picture.root)
+#endif
             try? picture.show(diagram)
+#if os(visionOS)
+            ManipulationComponent.configureEntity(handle, collisionShapes: [extent])
+            handle.components[ManipulationComponent.self]?.releaseBehavior = .stay
+#endif
         } update: { _ in
             try? picture.show(diagram)
 #if os(visionOS)
             picture.root.scale = SIMD3(repeating: 0.48 / reach)
+            handle.components.set(CollisionComponent(shapes: [extent]))
 #else
             turn()
 #endif
         }
+#if os(visionOS)
+        .ornament(attachmentAnchor: .scene(.bottomFront)) {
+            HStack(spacing: 16) {
+                Text("Pinch and drag to move or turn it, use both hands to resize it.")
+                    .font(.callout).foregroundStyle(.secondary)
+                Button("Put Back", systemImage: "arrow.counterclockwise") {
+                    handle.move(to: .identity, relativeTo: handle.parent, duration: 0.4)
+                }
+            }
+            .fixedSize()
+            .padding(16)
+            .glassBackgroundEffect()
+        }
+#endif
 #if !os(visionOS)
         .gesture(DragGesture(minimumDistance: 2)
             .onChanged { value in
@@ -194,6 +219,15 @@ struct ProjectionSceneView: View {
                                    startPoint: .top, endPoint: .bottom))
 #endif
     }
+
+#if os(visionOS)
+    /// A box around the picture as it is now. The flat map needs a different one than the sphere.
+    private var extent: ShapeResource {
+        let bounds = picture.root.visualBounds(relativeTo: handle)
+        return .generateBox(size: simd_max(bounds.extents, SIMD3(repeating: 0.02)))
+            .offsetBy(translation: bounds.center)
+    }
+#endif
 
 #if !os(visionOS)
     /// The virtual camera stays at the origin and looks along -z.

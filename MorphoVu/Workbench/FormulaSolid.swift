@@ -6,7 +6,9 @@ import simd
 
 /// What the user enters to describe a solid by formula.
 struct FormulaSolidInput: Equatable, Sendable {
-    var formula: String
+    /// What was entered: one formula, or a DiffLang program that declares a map.
+    let formula: String
+    let surface: ParametricSurface
     /// Ranges of the first and second parameter: x and y, or u and v.
     var first: ClosedRange<Double>
     var second: ClosedRange<Double>
@@ -27,8 +29,26 @@ struct FormulaSolidInput: Equatable, Sendable {
             return from...to
         }
         self.formula = formula
+        surface = try ParametricSurface(formula: formula)
         self.first = try range(first)
         self.second = try range(second)
+        self.thickness = try Self.constant(thickness)
+        guard self.thickness > 0 else { throw FormulaSolidError.invalidThickness }
+    }
+
+    /// Reads a map from a surface into space. The ranges come from its chart, whose open
+    /// ends are included, so that a full turn closes.
+    init(program: String, map: String, thickness: String) throws {
+        formula = program
+        surface = try ParametricSurface(
+            map: map, in: GeometryReferenceRuntime().run(GeometryProgramParser().parse(program)))
+        let ranges = try surface.coordinates.map { coordinate in
+            guard let lower = coordinate.lowerBound, let upper = coordinate.upperBound else {
+                throw FormulaSolidError.unbounded(coordinate.name)
+            }
+            return lower...upper
+        }
+        (first, second) = (ranges[0], ranges[1])
         self.thickness = try Self.constant(thickness)
         guard self.thickness > 0 else { throw FormulaSolidError.invalidThickness }
     }
@@ -47,6 +67,7 @@ struct FormulaSolidInput: Equatable, Sendable {
 enum FormulaSolidError: LocalizedError, Equatable {
     case notANumber(String)
     case emptyRange
+    case unbounded(String)
     case invalidThickness
     case undefined(parameters: [String], at: SIMD2<Double>)
     case singular(parameters: [String], at: SIMD2<Double>)
@@ -59,6 +80,8 @@ enum FormulaSolidError: LocalizedError, Equatable {
             "“\(text)” is not a number."
         case .emptyRange:
             "Each range needs a start below its end."
+        case .unbounded(let name):
+            "The range of \(name) must be finite to be drawn."
         case .invalidThickness:
             "Thickness must be a positive number."
         case .undefined(let names, let point):
@@ -91,7 +114,7 @@ struct FormulaSolid: Sendable {
     @MainActor
     init(_ input: FormulaSolidInput) throws {
         self.input = input
-        kernel = try ParametricSurface(formula: input.formula)
+        kernel = try input.surface
             .jacobianKernel(derivative: SymEngineDifferentiator().derivative(of:withRespectTo:))
     }
 
